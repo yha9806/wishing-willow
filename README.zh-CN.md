@@ -236,6 +236,7 @@ node tests/list/run.mjs        # 清单那一行：带日期的项什么时候�
 node tests/lines/run.mjs       # 一条线一本清单：重放、拿号的锁、两个对话同时写
 node tests/lines/flow.mjs      # 认线；命令和面板写进线清单
 node tests/lines/autoclose.mjs # 线清单上判据被机器核到满足就关掉
+node tests/lines/migrate.mjs   # 迁移预演：续接副本合并、分线、旧清单不变
 node tests/claim/run.mjs       # 说做完了，对上来源的判定
 node tests/check/run.mjs       # 做完判据：写法、四种怎么核（假 gh）、核查进程、点名
 cd macos && swift test         # app：20 组 66 个测试
