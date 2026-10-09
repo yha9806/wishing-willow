@@ -233,6 +233,7 @@ node tests/contract/run.mjs    # registration, exactly as hooks.json spells it
 node tests/runtime/run.mjs     # field names, read from the installed claude binary
 node tests/triggers/run.mjs    # the trigger list's check command
 node tests/list/run.mjs        # the list line: when dated items show
+node tests/lines/run.mjs       # one list per line: replay, the numbering lock, two writers at once
 node tests/claim/run.mjs       # "done" claims against a source's verdict
 node tests/check/run.mjs       # done conditions: wording, the four kinds (fake gh), the checker, naming once
 cd macos && swift test         # the app: 66 tests in 20 suites

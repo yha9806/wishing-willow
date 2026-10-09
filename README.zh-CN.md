@@ -233,6 +233,7 @@ node tests/contract/run.mjs    # 按 hooks.json 原样执行
 node tests/runtime/run.mjs     # 字段名，从本机装的 claude 二进制里读
 node tests/triggers/run.mjs    # 待触发清单的检查命令
 node tests/list/run.mjs        # 清单那一行：带日期的项什么时候露出
+node tests/lines/run.mjs       # 一条线一本清单：重放、拿号的锁、两个对话同时写
 node tests/claim/run.mjs       # 说做完了，对上来源的判定
 node tests/check/run.mjs       # 做完判据：写法、四种怎么核（假 gh）、核查进程、点名
 cd macos && swift test         # app：20 组 66 个测试
