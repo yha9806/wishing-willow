@@ -611,7 +611,7 @@ export function appendShadow(sessionId, snap) {
 
 const EN = { 在做: 'doing', 等你: 'waiting on you', 以后: 'later', 做完: 'done', 撤掉: 'dropped' };
 
-function label(x, lang = 'zh') {
+export function label(x, lang = 'zh') {
   if (lang === 'en') return x.status === '等' ? `waiting on ${x.wait}` : (EN[x.status] ?? x.status);
   return x.status === '等' ? `等 ${x.wait}` : x.status;
 }
@@ -843,11 +843,28 @@ export function nextProblem(next, items, lang = 'zh') {
  * 否则只列等你的、N 轮没动的和问题，并说其余和第几轮列的一样。shown 是新的「上次完整列出」，没完整列就原样返回。
  * 上一次有变化的那一轮留下的问题照样带上，直到下一份快照。
  */
-export function listBlock(sessionId, mode, turnIndex, lastShown = null, lang = 'zh', manuscripts = undefined) {
+// 认了线的对话（spec 2026-10-09「清单挂在线上」D2）：一本线清单可能有几百件，又是几个对话一起写的。
+// 第一眼只摆在做的最近几件和等你的头三件，其余报个数、给找的办法；轮次是各对话自己数的，不拿来判挂久。
+const LINE_DOING_MAX = 5;
+
+// D2：新对话第一眼只摆本线等作者拍板的事，最多三件。挡着别的多的在前，再按最近动过的（atOf：编号 → 最后一次改的时刻）。
+export const FIRST_MAX = 3;
+// 等你的件没写理由，依据也只是预测：D2 要每件一句为什么，缺了就照实标出来，不悄悄空着。
+export const noWhy = (x) => x.status === '等你' && !x.note && (!x.basis || x.basis === '预测');
+export function firstThree(items, atOf = {}) {
+  return (items ?? []).filter((x) => x.status === '等你')
+    .map((x, i) => [x, i])
+    .sort((a, b) => ((b[0].blocks?.length ?? 0) - (a[0].blocks?.length ?? 0))
+      || String(atOf[b[0].id] ?? '').localeCompare(String(atOf[a[0].id] ?? '')) || (a[1] - b[1]))
+    .slice(0, FIRST_MAX).map(([x]) => x);
+}
+
+export function listBlock(sessionId, mode, turnIndex, lastShown = null, lang = 'zh', manuscripts = undefined, opts = {}) {
   const T = (zh, en) => pick(lang, zh, en);
+  const line = typeof opts.line === 'string' ? opts.line : null;
   // 开了对号的稿件（spec「稿件待做挂上对话清单」D3）：只在普通轮说；还没有清单时也要说，没挂上的正是这时最多。
   const ms = mode === 'full' ? (manuscripts ?? hookupNotes(sessionId)) : [];
-  let cur = readList(sessionId);
+  let cur = opts.cur !== undefined ? opts.cur : readList(sessionId);
   if (cur === null && ms.length) cur = { items: [], problems: [] };
   if (cur === null) return { text: null, shown: lastShown };
   if (cur.error) return { text: T(`【Wishing-Willow · 清单】清单文件读不出（${cur.error}），不能当作没有开着的事。`,
@@ -856,10 +873,21 @@ export function listBlock(sessionId, mode, turnIndex, lastShown = null, lang = '
   const full = mode === 'full' && (!lastShown || lastShown.snap !== snap
     || typeof lastShown.turn !== 'number' || typeof turnIndex !== 'number' || turnIndex - lastShown.turn >= REFRESH_TURNS);
   const open = cur.items.filter((x) => !CLOSED.has(x.status));
-  const idleOf = (x) => ((x.status === '在做' || x.status === '等你') && typeof turnIndex === 'number' && typeof x.touched === 'number'
+  const idleOf = (x) => (!line && (x.status === '在做' || x.status === '等你') && typeof turnIndex === 'number' && typeof x.touched === 'number'
     ? turnIndex - x.touched : 0);
   const staleAt = (x) => (x.status === '等你' ? STALE_YOU_TURNS : STALE_TURNS);
-  const shownItems = full ? open : open.filter((x) => x.status === '等你' || (mode === 'full' && x.status === '在做' && idleOf(x) >= STALE_TURNS));
+  let shownItems;
+  if (line) {
+    const atOf = cur.atOf ?? {};
+    const recent = (a, b) => String(atOf[b.id] ?? '').localeCompare(String(atOf[a.id] ?? ''));
+    const doing = open.filter((x) => x.status === '在做').sort(recent).slice(0, LINE_DOING_MAX);
+    const you = firstThree(open, atOf);
+    // 只在完整列出的轮摆在做；其余轮只摆头三件等你（同会话清单「没变只放要紧的」）。按编号排回去，读着顺。
+    const chosen = new Set([...(full ? doing : []), ...you]);
+    shownItems = open.filter((x) => chosen.has(x));
+  } else {
+    shownItems = full ? open : open.filter((x) => x.status === '等你' || (mode === 'full' && x.status === '在做' && idleOf(x) >= STALE_TURNS));
+  }
   // 「属于」只在完整列出的那一轮注：其余轮列出的等你、挂久的项，关系在那一轮已经交给模型了（A5 实测：每轮都注，
   // 十项挂久的就多一百多字）。只开了一篇稿子时只写编号。
   // 做完判据的状态（spec 2026-10-07 D5）：带判据的项后面标出来。核查结果只在有带判据的项时读。
@@ -873,6 +901,8 @@ export function listBlock(sessionId, mode, turnIndex, lastShown = null, lang = '
         + (ofs(x) ? ` (belongs to ${ofs(x).join(', ')})` : '')
         + (x.basis && x.basis !== '预测' ? ` (basis: ${x.basis})` : '')
         + (x.check ? checkLabel(x, checks, lang) : '')
+        + (line && x.note ? ` (why: ${x.note})` : '')
+        + (line && noWhy(x) ? ` (no why given: add "${x.id} → waiting on you: <why>")` : '')
         + (x.approvedTurn ? ' (approved)' : '')
         + (idle >= staleAt(x) ? ` (untouched for ${idle} turns)` : '');
     }
@@ -881,18 +911,28 @@ export function listBlock(sessionId, mode, turnIndex, lastShown = null, lang = '
       + (ofs(x) ? `（属于 ${ofs(x).join('、')}）` : '')
       + (x.basis && x.basis !== '预测' ? `（依据：${x.basis}）` : '')
       + (x.check ? checkLabel(x, checks) : '')
+      + (line && x.note ? `（为什么：${x.note}）` : '')
+      + (line && noWhy(x) ? `（没写为什么：补一句「${x.id} → 等你：<为什么>」）` : '')
       + (x.approvedTurn ? '（已认可）' : '')
       + (idle >= staleAt(x) ? `（${idle} 轮没动）` : '');
   });
   const problems = Array.isArray(cur.problems) ? cur.problems : [];
   const rest = open.length - shownItems.length;
   const count = (st) => open.filter((x) => x.status === st).length;
-  const head = T(`【Wishing-Willow · 清单】开着 ${open.length} 项（等你 ${count('等你')}、在做 ${count('在做')}、`
+  const head = line
+    ? T(`【Wishing-Willow · 清单 · ${line} 线】开着 ${open.length} 项（等你 ${count('等你')}、在做 ${count('在做')}、`
+      + `等别的 ${count('等')}、以后 ${count('以后')}）。编号按线算，换对话不变，给「清单变化：」用；清单只在本机，别抄进公开仓。`,
+    `[Wishing-Willow · List · ${line} line] ${open.length} open (waiting on you ${count('等你')}, doing ${count('在做')}, `
+      + `waiting on other ${count('等')}, later ${count('以后')}). IDs belong to the line and stay the same across conversations; they are for "List changes:". The list stays on this Mac; don't copy it into public repos.`)
+    : T(`【Wishing-Willow · 清单】开着 ${open.length} 项（等你 ${count('等你')}、在做 ${count('在做')}、`
     + `等别的 ${count('等')}、以后 ${count('以后')}）。编号给「清单变化：」用；清单只在本机，别抄进公开仓。`,
-  `[Wishing-Willow · List] ${open.length} open (waiting on you ${count('等你')}, doing ${count('在做')}, `
+    `[Wishing-Willow · List] ${open.length} open (waiting on you ${count('等你')}, doing ${count('在做')}, `
     + `waiting on other ${count('等')}, later ${count('以后')}). The IDs are for "List changes:". The list stays on this Mac; don't copy it into public repos.`);
   const tail = [];
-  if (!full && mode === 'full' && rest > 0) tail.push(T(`其余 ${rest} 项和第 ${lastShown.turn} 轮列出的一样。`, rest === 1 ? `The other item is as listed in turn ${lastShown.turn}.` : `The other ${rest} are as listed in turn ${lastShown.turn}.`));
+  if (line && rest > 0) {
+    tail.push(T(`其余 ${rest} 项不列；要找某件：${opts.findCommand ?? 'listctl --find'} "<词>"。`,
+      `The other ${rest} are not listed; to find one: ${opts.findCommand ?? 'listctl --find'} "<words>".`));
+  } else if (!full && mode === 'full' && rest > 0) tail.push(T(`其余 ${rest} 项和第 ${lastShown.turn} 轮列出的一样。`, rest === 1 ? `The other item is as listed in turn ${lastShown.turn}.` : `The other ${rest} are as listed in turn ${lastShown.turn}.`));
   if (problems.length) tail.push(T(`上一次清单变化的问题：${problems.join('；')}`, `Problems with the last list changes: ${problems.join('; ')}`));
   const cands = blockCandidates(cur.items);
   if (cands.length) {

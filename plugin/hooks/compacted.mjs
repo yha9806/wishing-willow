@@ -9,7 +9,8 @@
 // 输出里认 hookSpecificOutput.additionalContext。
 
 import { readStdin, parseInput, readState, writeState, quietExit } from './_willow.mjs';
-import { listBlock, listRules, commandRule } from './_list.mjs';
+import { listBlock, listRules, commandRule, listCommand } from './_list.mjs';
+import { validLineName, lineSnapshot } from './_lines.mjs';
 import { selfLine } from './_links.mjs';
 import { cardRule } from './_card.mjs';
 import { sessionLang, pick } from './_lang.mjs';
@@ -30,10 +31,14 @@ try {
   const lang = sessionLang(prev);
   // 续接后第一轮就被压缩、清单还没接上：先补查，重交的就是接上的那份，并说继承自哪里（_inherit.mjs）。
   let listInherit = prev?.listInherit ?? null;
-  const r = prev ? retryInherit(sessionId, listInherit, typeof input.transcript_path === 'string' ? input.transcript_path : prev.transcriptPath, prev.turnIndex) : null;
+  // 认了线：重交那条线的清单，不补查续接（plan ⑥）。
+  const line = prev?.line && validLineName(prev.line) ? prev.line : null;
+  const r = prev && !line ? retryInherit(sessionId, listInherit, typeof input.transcript_path === 'string' ? input.transcript_path : prev.transcriptPath, prev.turnIndex) : null;
   let list = null;
   try {
-    list = listBlock(sessionId, 'full', prev?.turnIndex ?? null, null, lang).text;
+    list = (line
+      ? listBlock(sessionId, 'full', prev?.turnIndex ?? null, null, lang, undefined, { line, cur: lineSnapshot(line), findCommand: `${listCommand(sessionId)} --find` })
+      : listBlock(sessionId, 'full', prev?.turnIndex ?? null, null, lang)).text;
     if (list && r?.from) list = pick(lang, '【Wishing-Willow · 清单】', '[Wishing-Willow · List] ') + inheritedLine(r.from, lang) + '\n' + list;
   } catch {
     list = pick(lang, '【Wishing-Willow · 清单】清单读不出，不能当作没有开着的事。', '[Wishing-Willow · List] The list can\'t be read. Don\'t take that as nothing being open.');

@@ -8,8 +8,9 @@
 
 import { readdirSync, openSync, readSync, closeSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { stateDir } from './_willow.mjs';
+import { stateDir, readState } from './_willow.mjs';
 import { readList } from './_list.mjs';
+import { lineSnapshot, validLineName } from './_lines.mjs';
 import { pick } from './_lang.mjs';
 
 const MAX_HOPS = 5;
@@ -83,8 +84,14 @@ export function linkNews(items, selfId, said, lang = 'zh') {
       line = T(`${it.id} 等的会话 ${link.session} 在本机没有清单，挂不上：写对那场对话会话号的前 8 位，或改成普通的「等 X」`,
         `${it.id} waits on session ${link.session}, which has no list on this Mac: write the first 8 characters of that session's id, or make it a plain "waiting on X"`);
     } else {
-      const cur = readList(sid);
-      const target = cur && !cur.error ? (cur.items ?? []).find((x) => x.id === link.id) : null;
+      // 那场对话认了线：它的件在线清单上，认线时带过去的换了编号，按来源（from）找回原来那个号；找不到再按线上的编号找。
+      const st = readState(sid);
+      const onLine = st?.line && validLineName(st.line);
+      let cur;
+      try { cur = onLine ? lineSnapshot(st.line) : readList(sid); } catch (e) { cur = { error: String(e?.message ?? e) }; }
+      const items = cur && !cur.error ? (cur.items ?? []) : [];
+      const target = cur && !cur.error
+        ? ((onLine ? items.find((x) => x.from?.session === sid && x.from?.id === link.id) : null) ?? items.find((x) => x.id === link.id) ?? null) : null;
       if (cur && !cur.error && !target) {
         key = `absent:${link.session}:${link.id}`;
         line = T(`${it.id} 等的 ${link.session} 的 ${link.id} 在那边的清单上没有`,

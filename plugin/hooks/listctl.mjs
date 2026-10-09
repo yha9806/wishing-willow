@@ -6,6 +6,10 @@
 // 刘海不用等这一轮结束；快照记下 via = 'command' 和原样的行，同一轮回复末尾再写一遍时 extract 跳过。
 // 只改已有会话的清单：会话号对不上就不写——写错一个号会凭空多出一张清单。
 //
+// node listctl.mjs --session <会话号> --line "<线名>"：把这场对话认到一条线上（spec 2026-10-09「清单挂在线上」D3，作者回「.」之后才跑）。
+// 认了以后这里的改动写进那条线的清单（_lines.mjs），会话清单不再写；第一次认线时会话清单上还开着的件带过去、换线上的编号。
+// node listctl.mjs --session <会话号> --find "<词>"：在本线开着的件里找（线清单开头只列几件）。
+//
 // node listctl.mjs --session <会话号> --hookup-preview [--inbox <目录>]：开对号之前，看这场对话现在会报出哪几行
 // （spec「稿件待做挂上对话清单」D4）。只读，不管开关；--inbox 换一个留言目录（写作循环那边的改动还没装上时，用它生成的留言）。
 
@@ -16,6 +20,7 @@ import { hookupNotes } from './_inbox.mjs';
 import { sessionLang, pick } from './_lang.mjs';
 import { retryInherit, inheritedLine } from './_inherit.mjs';
 import { readChecks, startChecker, recheckForDone } from './_check.mjs';
+import { validLineName, readLine, writeLine, carryIntoLine, findInLine, firstThree, itemLine, isOpen } from './_lines.mjs';
 
 // 回话的语言：会话记下的；还没读到会话时按系统语言。
 let lang = sessionLang(null);
@@ -32,11 +37,14 @@ let by = null;
 let lines = [];
 let preview = false;
 let inboxDir = null;
+let lineArg = null;
+let findArg = null;
 const argv = process.argv.slice(2);
 if (argv.length) {
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--session') { sessionId = argv[i + 1] ?? null; i += 1; } else if (argv[i] === '--by') { by = argv[i + 1] ?? null; i += 1; }
     else if (argv[i] === '--hookup-preview') preview = true;
+    else if (argv[i] === '--line') { lineArg = argv[i + 1] ?? ''; i += 1; } else if (argv[i] === '--find') { findArg = argv[i + 1] ?? ''; i += 1; }
     else if (argv[i] === '--inbox') { inboxDir = argv[i + 1] ?? null; i += 1; } else lines.push(argv[i]);
   }
 } else {
@@ -51,10 +59,52 @@ lines = lines.flatMap((l) => l.split('\n')).map((l) => l.trim()).filter(Boolean)
 
 if (by !== null && by !== 'author') fail(T('--by 只认 author', '--by only accepts author'));
 if (!sessionId || !/^[A-Za-z0-9._-]+$/.test(sessionId)) fail(T('要 --session <会话号>', 'needs --session <session id>'));
-if (!preview && !lines.length) fail(T('没有要记的行', 'no lines to record'));
+if (!preview && lineArg === null && findArg === null && !lines.length) fail(T('没有要记的行', 'no lines to record'));
 const prev = readState(sessionId);
 if (!prev) fail(T(`没有这个会话：${sessionId}`, `no such session: ${sessionId}`));
 lang = sessionLang(prev);
+const bound = prev.line && validLineName(prev.line) ? prev.line : null;
+
+if (lineArg !== null) {
+  if (!validLineName(lineArg)) fail(T(`线名不能用：${JSON.stringify(lineArg)}（不带斜杠、不以点开头、首尾不留空白、40 字以内）`,
+    `can't use that line name: ${JSON.stringify(lineArg)} (no slashes, no leading dot, no surrounding spaces, 40 characters at most)`));
+  const at = new Date().toISOString();
+  const existed = readLine(lineArg) !== null;
+  let carried = [];
+  if (bound !== lineArg && !bound) {
+    // 第一次认线：会话清单上开着的件带过去。读不出就不认——带不过去的件会从此看不见。
+    const own = readList(sessionId);
+    if (own?.error) fail(T(`会话清单读不出（${own.error}），没认线：认了以后那些件就看不见了`, `the conversation's list can't be read (${own.error}); not bound: its items would vanish from view`), 1);
+    try {
+      carried = carryIntoLine(lineArg, own?.items, { session: sessionId, turnId: prev.turnId ?? null, turnIndex: prev.turnIndex ?? null, at }).map;
+    } catch (e) { fail(T(`没认线：${e?.message ?? e}`, `not bound: ${e?.message ?? e}`), 1); }
+  }
+  if (bound !== lineArg) writeState(sessionId, { ...prev, line: lineArg, lineAt: at });
+  const items = readLine(lineArg)?.items ?? [];
+  const open = items.filter(isOpen);
+  const atOf = readLine(lineArg)?.atOf ?? {};
+  const top = firstThree(open, atOf);
+  process.stdout.write([
+    bound === lineArg ? T(`这场对话已经在「${lineArg}」线上。`, `This conversation is already on the "${lineArg}" line.`)
+      : T(`认了：这场对话记在「${lineArg}」线上${existed ? `，线上开着 ${open.length - carried.length} 项` : '（新线）'}。`,
+        `Bound: this conversation now records to the "${lineArg}" line${existed ? `, which has ${open.length - carried.length} open` : ' (new line)'}.`)
+        + (bound ? T(`原来那条「${bound}」线上的件留在那边。`, ` Items on the old "${bound}" line stay there.`) : ''),
+    carried.length ? T(`带过来 ${carried.length} 件，编号换成线上的：${carried.map(([a, b]) => `${a}→${b}`).join('、')}`,
+      `Carried over ${carried.length}, renumbered for the line: ${carried.map(([a, b]) => `${a}→${b}`).join(', ')}`) : null,
+    top.length ? T('本线等你拍板的（最多三件）：', 'Waiting on you on this line (three at most):') : null,
+    ...top.map((x) => itemLine(x, lang)),
+    inlineLine(open, lang),
+  ].filter(Boolean).join('\n') + '\n');
+  process.exit(0);
+}
+
+if (findArg !== null) {
+  if (!bound) fail(T('这场对话还没认线：会话清单开头列全了，不用找', 'this conversation has no line yet; the conversation list is shown in full, nothing to find'));
+  const { hits, more } = findInLine(bound, findArg);
+  process.stdout.write((hits.length ? hits.map((x) => itemLine(x, lang)).concat(more ? [T(`还有 ${more} 件，词再具体些`, `${more} more; use more specific words`)] : []).join('\n')
+    : T(`「${bound}」线上开着的件里没找到「${findArg}」`, `nothing open on the "${bound}" line matches "${findArg}"`)) + '\n');
+  process.exit(0);
+}
 
 if (preview) {
   const ms = hookupNotes(sessionId, { dir: inboxDir ?? undefined, anySwitch: true });
@@ -85,25 +135,34 @@ if (!ops.length) fail(T('没有认得的清单变化', 'no list changes it could
 // 本会话自己的清单，以后再也接不上（10-06 实见：一轮里先用命令记了清单，前身的清单整份没接上，模型只好凭记忆重建）。
 // 命令的输出就是对模型说了；作者在面板里点的（--by author）模型没看见，记 told: false，留给下一轮开头说。
 let inheritedFrom = null;
-const li = retryInherit(sessionId, prev.listInherit ?? null, prev.transcriptPath, prev.turnIndex);
+const li = bound ? null : retryInherit(sessionId, prev.listInherit ?? null, prev.transcriptPath, prev.turnIndex);
 if (li) {
   writeState(sessionId, { ...prev, listInherit: li.from && by === 'author' ? { ...li, told: false } : li });
   inheritedFrom = li.from;
 }
-
-const cur = readList(sessionId);
-if (cur?.error) fail(T(`清单文件读不出（${cur.error}），没写——拿空清单盖掉它比读不出更糟`, `the list file can't be read (${cur.error}); nothing written — overwriting it with an empty list would be worse`), 1);
 
 const turn = { turnId: prev.turnId ?? null, turnIndex: prev.turnIndex ?? null };
 // 开了对号的稿件：「属于」「不挂」写的编号对它们核（spec「稿件待做挂上对话清单」D2）。
 const at = new Date().toISOString();
 // 写做完时缓存里还是「未满足」的，当场再核（这是模型跑的命令，可以等 gh）：推完、合完紧接着写做完是常态（L11）。
 const checks = readChecks(sessionId);
-const r = applyOps(cur?.items, ops, turn, lang, { manuscripts: hookupNotes(sessionId), unhooked: cur?.unhooked, checks, now: at,
-  recheck: (it) => recheckForDone(it, checks, { net: true }) });
-appendSnapshot(sessionId, {
-  at, ...turn, ...r, rows: [], via: by === 'author' ? 'author' : 'command', lines: known.map((o) => o.raw),
-});
+const via = by === 'author' ? 'author' : 'command';
+let r;
+if (bound) {
+  // 认了线：改动记成线清单的事件，会话清单不再写（_lines.mjs）。拿不到号的锁就什么都不写，照实报错。
+  try {
+    r = writeLine(bound, ops, { session: sessionId, ...turn, via, at, lines: via === 'command' ? known.map((o) => o.raw) : [] }, { lang, ctx: { manuscripts: hookupNotes(sessionId), checks, now: at,
+      recheck: (it) => recheckForDone(it, checks, { net: true }) } });
+  } catch (e) { fail(T(`没写：${e?.message ?? e}`, `nothing written: ${e?.message ?? e}`), 1); }
+} else {
+  const cur = readList(sessionId);
+  if (cur?.error) fail(T(`清单文件读不出（${cur.error}），没写——拿空清单盖掉它比读不出更糟`, `the list file can't be read (${cur.error}); nothing written — overwriting it with an empty list would be worse`), 1);
+  r = applyOps(cur?.items, ops, turn, lang, { manuscripts: hookupNotes(sessionId), unhooked: cur?.unhooked, checks, now: at,
+    recheck: (it) => recheckForDone(it, checks, { net: true }) });
+  appendSnapshot(sessionId, {
+    at, ...turn, ...r, rows: [], via, lines: known.map((o) => o.raw),
+  });
+}
 const open = r.items.filter((x) => x.status !== '做完' && x.status !== '撤掉');
 // 记了判据就起核查进程，结果在下一轮开头之前多半已经写好（_check.mjs）。
 try { if (open.some((x) => x.check)) startChecker(sessionId, open); } catch { /* 不核 */ }

@@ -31,7 +31,7 @@ console.log('\n  lines · 一条线一本清单\n');
 
 if (!mutation) {
   // 线名
-  for (const n of ['许愿柳', 'IPM', 'AWT-loop', '清单 积压']) check(`线名可用：${n}`, L.validLineName(n));
+  for (const n of ['许愿柳', 'ABC', 'AWT-loop', '清单 积压']) check(`线名可用：${n}`, L.validLineName(n));
   for (const n of ['', '.hidden', '../x', 'a/b', ' x', 'x ', 'a\\b', 'x'.repeat(41)]) check(`线名不可用：${JSON.stringify(n)}`, !L.validLineName(n));
 
   // 没有文件

@@ -8,13 +8,14 @@
 import {
   SCHEMA, readStdin, parseInput, readState, writeState, appendTurnLog, pruneState, findDeclaration, findNext, touchedPaths, mergeTouched, quietExit,
   turnAssistantRows, turnLastAt, turnFirstAt, turnCommits, locateTurnStart, turnFinalText } from './_willow.mjs';
-import { parseOps, applyOps, readList, appendSnapshot, appendShadow, appliedRows, commandedLines, normLine, nextProblem, heldProblem, sweepDue, sweepText, openAsked } from './_list.mjs';
+import { parseOps, applyOps, appendSnapshot, appendShadow, appliedRows, commandedLines, normLine, nextProblem, heldProblem, sweepDue, sweepText, openAsked } from './_list.mjs';
 import { sessionLang } from './_lang.mjs';
 import { hookupNotes, sessionVerdicts } from './_inbox.mjs';
 import { cardProblem } from './_card.mjs';
 import { claimProblem } from './_claim.mjs';
 import { retryInherit } from './_inherit.mjs';
 import { readChecks, startChecker, recheckForDone } from './_check.mjs';
+import { currentList, lineCommandedLines, validLineName } from './_lines.mjs';
 
 // 清单对照（ops-private spec 2026-10-09 D8）：回复末尾的「清单变化：」照旧解析，算出本来会写的那份快照，
 // 只写进 <会话>.shadow.jsonl，不写清单；清单只认命令（listctl.mjs）。数影子里有、同一轮命令没记的，就是关掉这条路会漏的。
@@ -62,18 +63,20 @@ try {
   let held = null;
   try {
     // 已经执行过的消息不再执行：压缩会把它们原样重写进这一轮后面（见 appliedRows、turnSlice）。
-    const shadow = REPLY_PATH === 'shadow';
+    // 认了线的对话：回复解析一律走影子，不写线清单。接不接这条路等对照的数（plan ④⑦），现在接上会把两件事搅在一起。
+    const bound = prev?.line && validLineName(prev.line) ? prev.line : null;
+    const shadow = REPLY_PATH === 'shadow' || !!bound;
     const done = appliedRows(sessionId, { shadow });
     const fresh = turnAssistantRows(input, prev).filter((r) => r.uuid === null || !done.has(r.uuid));
     // 这一轮已经用命令记过的行（listctl.mjs），回复末尾又写了一遍的，不再执行。
-    const commanded = commandedLines(sessionId, prev?.turnId ?? null);
+    const commanded = bound ? lineCommandedLines(bound, sessionId, prev?.turnId ?? null, normLine) : commandedLines(sessionId, prev?.turnId ?? null);
     const ops = parseOps(fresh.flatMap((r) => r.texts)).filter((o) => !(o.raw && commanded.has(normLine(o.raw))));
     // 一轮很长、中途没用命令记过、变化全攒到末尾：下一轮说出来（spec 清单实时 A）。
     // 一轮多长按记录里这一轮第一条与最后一条消息算；读不到开头再退回 capture 跑的时刻。
     const firstMs = turnFirstAt(input, prev) ?? Date.parse(prev?.updatedAt ?? '');
     held = heldProblem(ops, commanded.size, firstMs, lastMs ?? Date.parse(endedAt), sessionLang(prev));
     if (ops.length) {
-      const cur = readList(sessionId);
+      const cur = currentList(sessionId, prev);
       if (!cur?.error) {
         const turn = { turnId: prev?.turnId ?? null, turnIndex: prev?.turnIndex ?? null };
         const rows = fresh.filter((r) => r.uuid !== null && parseOps(r.texts).length).map((r) => r.uuid);
@@ -82,7 +85,7 @@ try {
         const snap = { at: endedAt, ...turn, ...applyOps(cur?.items, ops, turn, sessionLang(prev),
           { manuscripts: hookupNotes(sessionId), unhooked: cur?.unhooked, checks, now: endedAt,
             recheck: (it) => recheckForDone(it, checks, { net: false }) }), rows };
-        if (shadow) appendShadow(sessionId, { ...snap, shadow: true }); else appendSnapshot(sessionId, snap);
+        if (shadow) appendShadow(sessionId, { ...snap, shadow: true, ...(bound ? { line: bound } : {}) }); else appendSnapshot(sessionId, snap);
       }
     }
   } catch { /* 见上 */ }
@@ -93,7 +96,7 @@ try {
   let sweep = null;
   let swept = prev?.listSwept ?? null;
   try {
-    const latest = readList(sessionId);
+    const latest = currentList(sessionId, prev);
     if (latest && !latest.error) {
       nextIssue = nextProblem(next, latest.items, sessionLang(prev));
       const commits = turnCommits(input, prev);
@@ -109,7 +112,7 @@ try {
 
   // 做完判据（_check.mjs）：开着的项里有该核的，起一个脱离的核查进程，不等它；结果下一轮开头读。
   try {
-    const latest = readList(sessionId);
+    const latest = currentList(sessionId, prev);
     if (latest && !latest.error && latest.items.some((x) => x.check)) startChecker(sessionId, latest.items);
   } catch { /* 不核 */ }
 

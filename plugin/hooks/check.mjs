@@ -8,7 +8,8 @@
 // 不写日志：结果文件只留开着的项还用得到的条目（全局〈十五〉）。
 
 import { openSync, closeSync, writeSync, unlinkSync, statSync } from 'node:fs';
-import { readList } from './_list.mjs';
+import { readState } from './_willow.mjs';
+import { currentList } from './_lines.mjs';
 import { parseCheck, readChecks, writeChecks, dueAtoms, runAtom, checksPath, LOCK_STALE_MS, RUN_BUDGET_MS } from './_check.mjs';
 
 const CLOSED = new Set(['做完', '撤掉']);
@@ -38,7 +39,8 @@ function takeLock() {
 if (!takeLock()) process.exit(0);   // 另一个核查进程在跑
 try {
   // 没有清单或读不出：不核，也不动旧结果。不在这里 process.exit：那样 finally 不跑，锁会留下。
-  const cur = readList(sessionId);
+  // 认了线的对话核线清单上的件（_lines.mjs currentList）；核查结果仍按会话存，plan ⑧ 再挪到线上。
+  const cur = currentList(sessionId, readState(sessionId));
   if (cur && !cur.error) run(cur);
 } finally {
   try { unlinkSync(lock); } catch { /* 已经没了 */ }

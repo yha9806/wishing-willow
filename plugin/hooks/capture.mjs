@@ -12,7 +12,8 @@ import {
 } from './_willow.mjs';
 import { triggerBlock } from './_triggers.mjs';
 import { inboxText } from './_inbox.mjs';
-import { listBlock, listRules, commandRule, authorChanges, idleDue, idleText, openAsked, ACCEPT, suggestedReply, acceptText } from './_list.mjs';
+import { listBlock, listRules, commandRule, listCommand, authorChanges, idleDue, idleText, openAsked, ACCEPT, suggestedReply, acceptText, REFRESH_TURNS } from './_list.mjs';
+import { validLineName, lineSnapshot, lineAuthorChanges, lineAskText } from './_lines.mjs';
 import { inheritList, inheritPending, inheritedLine } from './_inherit.mjs';
 import { cardRule } from './_card.mjs';
 import { linkNews, selfLine } from './_links.mjs';
@@ -150,20 +151,32 @@ try {
   let listSwept = prev?.listSwept ?? null;   // {编号: 上次问的轮次}：提交后核对与挂久点名共用
   let listLinks = prev?.listLinks ?? null;   // {编号: 上次说的结论}：挂在别的对话编号上的项（_links.mjs）
   let listChecks = prev?.listChecks ?? null; // {编号: 上次点名的判据}：做完判据满足了只点一次（_check.mjs）
+  // 认了线（spec 2026-10-09「清单挂在线上」D3）：清单读那条线的，续接复制、挂久点名都不做（plan ⑥）。
+  const line = prev?.line && validLineName(prev.line) ? prev.line : null;
+  const turnNow = (prev?.turnIndex ?? -1) + 1;
+  // 还没认线：用户发起的普通轮，请模型提议「这次是 X 线」；问过的 REFRESH_TURNS 轮内不再问。
+  let lineAsked = prev?.lineAsked ?? null;
+  let lineAsk = null;
+  if (!line && origin === 'user' && !bypass && (typeof lineAsked !== 'number' || turnNow - lineAsked >= REFRESH_TURNS)) {
+    try { lineAsk = lineAskText(listCommand(sessionId), lang); lineAsked = turnNow; } catch { lineAsk = null; }
+  }
   // 续接成新会话号的对话，清单还在前身名下：查到有定论为止，没有自己的清单才继承（_inherit.mjs）。
   let listInherit = prev?.listInherit ?? null;
   // 「读不到记录」不是最终结论：续接时第一次 capture 可能比 Claude Code 抄旧消息还早
   // （09-28 实见，早 0.2 秒），那一次判成新会话。这种下一轮再查，轮中的补查点也会查（_inherit.mjs）；
   // 真正的新会话按「第一条消息比第一次查的时刻早多少」判，一查到就是定论。第一次查就是这个会话的第一次 capture
   // （之前没有状态）；旧版本写的状态里没有 since，不知道就传 null，退回五分钟的旧判据。
-  if (inheritPending(listInherit)) {
+  if (!line && inheritPending(listInherit)) {
     const since = prev ? (typeof listInherit?.since === 'number' ? listInherit.since : null) : Date.parse(now);
     try { listInherit = inheritList(sessionId, input.transcript_path, (prev?.turnIndex ?? -1) + 1, since); } catch (e) {
       listInherit = { from: null, at: now, why: 'error', error: String(e?.message ?? e).slice(0, 200) };
     }
   }
   try {
-    const r = listBlock(sessionId, bypass ? 'always' : 'full', (prev?.turnIndex ?? -1) + 1, listShown, lang);
+    const r = line
+      ? listBlock(sessionId, bypass ? 'always' : 'full', turnNow, listShown, lang, undefined,
+        { line, cur: lineSnapshot(line), findCommand: `${listCommand(sessionId)} --find` })
+      : listBlock(sessionId, bypass ? 'always' : 'full', turnNow, listShown, lang);
     list = r.text;
     listShown = r.shown;
     if (list && prev?.nextProblem) {
@@ -174,8 +187,8 @@ try {
     // 上一轮提交过：之前记下的等你逐条核一遍（extract 算好的一句，见 _list.mjs sweepDue）。
     if (list && prev?.listSweep) list += `\n${prev.listSweep}`;
     // 挂久了的项点一次名（_list.mjs idleDue）。只在正常消息里说：短确认、系统信封开始的一轮不说。
-    if (list && !bypass && Array.isArray(r.items)) {
-      const turn = (prev?.turnIndex ?? -1) + 1;
+    if (list && !bypass && !line && Array.isArray(r.items)) {
+      const turn = turnNow;
       const due = idleDue(r.items, turn, listSwept);
       const said = idleText(due, lang);
       if (said) {
@@ -197,13 +210,14 @@ try {
     }
     // 作者在 lintel 面板里做的改动（spec 清单实时 C）：上一轮开始以来的都说一遍，模型不用从清单里自己找。
     // 从上一次 capture 起算：extract 会把 updatedAt 改成一轮结束的时刻，作者在一轮进行中点的会被漏掉。
-    const byAuthor = authorChanges(sessionId, prev?.listAuthorSeen ?? prev?.updatedAt ?? now);
+    const byAuthor = line ? lineAuthorChanges(line, prev?.listAuthorSeen ?? prev?.updatedAt ?? now)
+      : authorChanges(sessionId, prev?.listAuthorSeen ?? prev?.updatedAt ?? now);
     if (list && byAuthor.length) {
       list += T(`\n你在面板里改了：${byAuthor.join('、')}（这些是你本人点的，照此更新计划）。`,
         `\nYou changed on the panel: ${byAuthor.join(', ')} (you clicked these yourself; plan accordingly).`);
     }
     // 这一轮开头刚接上的，或者轮中补查接上了却还没对模型说过的（told: false，结束钩子写），说一次。
-    if (list && listInherit.from && (!prev?.listInherit?.from || prev.listInherit.told === false)) {
+    if (list && !line && listInherit?.from && (!prev?.listInherit?.from || prev.listInherit.told === false)) {
       list = T('【Wishing-Willow · 清单】', '[Wishing-Willow · List] ') + inheritedLine(listInherit.from, lang) + '\n' + list;
       listInherit = { ...listInherit, told: true };
     }
@@ -253,6 +267,9 @@ try {
     shown,                 // 这一轮说了哪些待触发条目、各在什么阶段；下一轮拿来说「本轮变化」
     listShown,             // 长清单上次完整列出是哪份快照、第几轮；没变就不重列（_list.mjs）
     listInherit,           // 续接时从前身继承清单：查到有定论为止，{from, at, why, since?}（_inherit.mjs）
+    line,                  // 认的线（listctl --line 写）；有它就读写那条线的清单（_lines.mjs）。capture 不改，只带着走
+    lineAt: prev?.lineAt ?? null,
+    lineAsked,             // 上次请模型提议线名是第几轮；问过的 REFRESH_TURNS 轮内不再问
     nextProblem: null,     // 上一轮「下一步」没点清单上开着的项时的问题，extract 写、下一轮 capture 说（spec D2）
     listHeld: null,        // 上一轮很长、清单变化全攒到回复末尾时的问题，extract 写、下一轮 capture 说（spec 清单实时 A）
     listSweep: null,       // 上一轮提交过时请模型逐条核的等你，extract 写、下一轮 capture 说一次（_list.mjs sweepDue）
@@ -287,7 +304,7 @@ try {
       additionalContext: (envelopeRulesProblem && !bypass
         ? T(`【Wishing-Willow】${envelopeRulesProblem}：后台通知等可能被当成你的话记下。\n`,
           `[Wishing-Willow] ${envelopeRulesProblem}: background notifications may be recorded as the user's words.\n`) : '')
-        + [accept, bypass ? null : `${reminder(lang)}\n${commandRule(sessionId, lang)}\n${selfLine(sessionId, lang)}`, card, block, list, inbox, claim].filter(Boolean).join('\n\n'),
+        + [accept, bypass ? null : `${reminder(lang)}\n${commandRule(sessionId, lang)}\n${selfLine(sessionId, lang)}`, card, block, list, lineAsk, inbox, claim].filter(Boolean).join('\n\n'),
     },
   }));
   process.exit(0);
