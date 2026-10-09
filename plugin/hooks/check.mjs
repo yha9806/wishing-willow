@@ -3,13 +3,15 @@
 //
 // 一轮结束的钩子和 listctl 起它（_check.mjs startChecker，脱离、不等它），也可以手跑。它读这个会话的清单，
 // 把开着的项里该核的判据核一遍（_check.mjs dueAtoms、runAtom），结果写进 <会话>.checks，下一轮开头 capture 读。
+// 认了线的对话：核那条线的清单，结果写进 lines/<线名>.checks，判据全部满足的件当场关掉（_lines.mjs autoClose，D4），
+// 下一轮开头 capture 说「机器关掉了哪几件」。
 //
 // 同一会话同时只跑一个（锁文件，LOCK_STALE_MS 后算过期）。一次最多 RUN_BUDGET_MS，超出的下次再核。
 // 不写日志：结果文件只留开着的项还用得到的条目（全局〈十五〉）。
 
 import { openSync, closeSync, writeSync, unlinkSync, statSync } from 'node:fs';
 import { readState } from './_willow.mjs';
-import { currentList } from './_lines.mjs';
+import { currentList, checksOwner, autoClose } from './_lines.mjs';
 import { parseCheck, readChecks, writeChecks, dueAtoms, runAtom, checksPath, LOCK_STALE_MS, RUN_BUDGET_MS } from './_check.mjs';
 
 const CLOSED = new Set(['做完', '撤掉']);
@@ -22,7 +24,9 @@ if (!sessionId || !/^[A-Za-z0-9._-]+$/.test(sessionId)) {
   process.exit(2);
 }
 
-const lock = `${checksPath(sessionId)}.lock`;
+const st = readState(sessionId);
+const owner = checksOwner(sessionId, st);
+const lock = `${checksPath(owner)}.lock`;
 function takeLock() {
   try {
     const fd = openSync(lock, 'wx');
@@ -39,9 +43,13 @@ function takeLock() {
 if (!takeLock()) process.exit(0);   // 另一个核查进程在跑
 try {
   // 没有清单或读不出：不核，也不动旧结果。不在这里 process.exit：那样 finally 不跑，锁会留下。
-  // 认了线的对话核线清单上的件（_lines.mjs currentList）；核查结果仍按会话存，plan ⑧ 再挪到线上。
-  const cur = currentList(sessionId, readState(sessionId));
-  if (cur && !cur.error) run(cur);
+  const cur = currentList(sessionId, st);
+  if (cur && !cur.error) {
+    const cache = run(cur);
+    if (cur.line) {
+      try { autoClose(cur.line, cache, { session: sessionId, at: new Date().toISOString() }, st?.lang ?? 'zh'); } catch { /* 下次核查再关 */ }
+    }
+  }
 } finally {
   try { unlinkSync(lock); } catch { /* 已经没了 */ }
 }
@@ -49,7 +57,7 @@ process.exit(0);
 
 function run(cur) {
   const open = (cur.items ?? []).filter((x) => !CLOSED.has(x.status));
-  const cache = readChecks(sessionId);
+  const cache = readChecks(owner);
   const started = Date.now();
   for (const atom of dueAtoms(open, cache, started)) {
     if (Date.now() - started > RUN_BUDGET_MS) break;
@@ -61,5 +69,7 @@ function run(cur) {
   // 只留开着的项还用得到的条目：项关了或判据改了，旧条目在这里删掉（D4）。
   const keep = new Set(open.flatMap((x) => parseCheck(x.check).atoms.map((a) => a.key)));
   for (const k of Object.keys(cache.entries)) if (!keep.has(k)) delete cache.entries[k];
-  writeChecks(sessionId, { v: 1, at: new Date().toISOString(), entries: cache.entries });
+  const out = { v: 1, at: new Date().toISOString(), entries: cache.entries };
+  writeChecks(owner, out);
+  return out;
 }

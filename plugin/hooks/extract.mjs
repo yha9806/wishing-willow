@@ -15,7 +15,7 @@ import { cardProblem } from './_card.mjs';
 import { claimProblem } from './_claim.mjs';
 import { retryInherit } from './_inherit.mjs';
 import { readChecks, startChecker, recheckForDone } from './_check.mjs';
-import { currentList, lineCommandedLines, validLineName } from './_lines.mjs';
+import { currentList, lineCommandedLines, validLineName, checksOwner } from './_lines.mjs';
 
 // 清单对照（ops-private spec 2026-10-09 D8）：回复末尾的「清单变化：」照旧解析，算出本来会写的那份快照，
 // 只写进 <会话>.shadow.jsonl，不写清单；清单只认命令（listctl.mjs）。数影子里有、同一轮命令没记的，就是关掉这条路会漏的。
@@ -81,7 +81,7 @@ try {
         const turn = { turnId: prev?.turnId ?? null, turnIndex: prev?.turnIndex ?? null };
         const rows = fresh.filter((r) => r.uuid !== null && parseOps(r.texts).length).map((r) => r.uuid);
         // 写做完时只重核本机的判据；一轮结束的钩子不同步调 gh，联网的确认不了就不报（L11）。
-        const checks = readChecks(sessionId);
+        const checks = readChecks(checksOwner(sessionId, prev));
         const snap = { at: endedAt, ...turn, ...applyOps(cur?.items, ops, turn, sessionLang(prev),
           { manuscripts: hookupNotes(sessionId), unhooked: cur?.unhooked, checks, now: endedAt,
             recheck: (it) => recheckForDone(it, checks, { net: false }) }), rows };
@@ -113,7 +113,7 @@ try {
   // 做完判据（_check.mjs）：开着的项里有该核的，起一个脱离的核查进程，不等它；结果下一轮开头读。
   try {
     const latest = currentList(sessionId, prev);
-    if (latest && !latest.error && latest.items.some((x) => x.check)) startChecker(sessionId, latest.items);
+    if (latest && !latest.error && latest.items.some((x) => x.check)) startChecker(sessionId, latest.items, Date.now(), checksOwner(sessionId, prev));
   } catch { /* 不核 */ }
 
   // 计划卡的形状（轻计划 D2）：超过 8 行、有步没写「→ 怎么验」，下一轮说一次。读不出这一轮就不判。

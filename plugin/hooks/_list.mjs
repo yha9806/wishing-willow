@@ -891,7 +891,7 @@ export function listBlock(sessionId, mode, turnIndex, lastShown = null, lang = '
   // 「属于」只在完整列出的那一轮注：其余轮列出的等你、挂久的项，关系在那一轮已经交给模型了（A5 实测：每轮都注，
   // 十项挂久的就多一百多字）。只开了一篇稿子时只写编号。
   // 做完判据的状态（spec 2026-10-07 D5）：带判据的项后面标出来。核查结果只在有带判据的项时读。
-  const checks = open.some((x) => x.check) ? readChecks(sessionId) : null;
+  const checks = open.some((x) => x.check) ? readChecks(opts.checksOwner ?? sessionId) : null;
   const ofs = (x) => (full && x.of?.length ? x.of.map((r) => (ms.length === 1 && r.startsWith(`${ms[0].workspace} `) ? r.slice(ms[0].workspace.length + 1) : r)) : null);
   const lines = shownItems.map((x) => {
     const idle = idleOf(x);

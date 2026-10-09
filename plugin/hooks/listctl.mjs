@@ -20,7 +20,7 @@ import { hookupNotes } from './_inbox.mjs';
 import { sessionLang, pick } from './_lang.mjs';
 import { retryInherit, inheritedLine } from './_inherit.mjs';
 import { readChecks, startChecker, recheckForDone } from './_check.mjs';
-import { validLineName, readLine, writeLine, carryIntoLine, findInLine, firstThree, itemLine, isOpen } from './_lines.mjs';
+import { validLineName, readLine, writeLine, carryIntoLine, findInLine, firstThree, itemLine, isOpen, checksOwner, missingChecks } from './_lines.mjs';
 
 // 回话的语言：会话记下的；还没读到会话时按系统语言。
 let lang = sessionLang(null);
@@ -145,15 +145,19 @@ const turn = { turnId: prev.turnId ?? null, turnIndex: prev.turnIndex ?? null };
 // 开了对号的稿件：「属于」「不挂」写的编号对它们核（spec「稿件待做挂上对话清单」D2）。
 const at = new Date().toISOString();
 // 写做完时缓存里还是「未满足」的，当场再核（这是模型跑的命令，可以等 gh）：推完、合完紧接着写做完是常态（L11）。
-const checks = readChecks(sessionId);
+const owner = checksOwner(sessionId, prev);
+const checks = readChecks(owner);
 const via = by === 'author' ? 'author' : 'command';
 let r;
+let unchecked = [];
 if (bound) {
+  const before = readLine(bound)?.items ?? [];
   // 认了线：改动记成线清单的事件，会话清单不再写（_lines.mjs）。拿不到号的锁就什么都不写，照实报错。
   try {
     r = writeLine(bound, ops, { session: sessionId, ...turn, via, at, lines: via === 'command' ? known.map((o) => o.raw) : [] }, { lang, ctx: { manuscripts: hookupNotes(sessionId), checks, now: at,
       recheck: (it) => recheckForDone(it, checks, { net: true }) } });
   } catch (e) { fail(T(`没写：${e?.message ?? e}`, `nothing written: ${e?.message ?? e}`), 1); }
+  unchecked = via === 'command' ? missingChecks(before, r.items) : [];
 } else {
   const cur = readList(sessionId);
   if (cur?.error) fail(T(`清单文件读不出（${cur.error}），没写——拿空清单盖掉它比读不出更糟`, `the list file can't be read (${cur.error}); nothing written — overwriting it with an empty list would be worse`), 1);
@@ -165,11 +169,14 @@ if (bound) {
 }
 const open = r.items.filter((x) => x.status !== '做完' && x.status !== '撤掉');
 // 记了判据就起核查进程，结果在下一轮开头之前多半已经写好（_check.mjs）。
-try { if (open.some((x) => x.check)) startChecker(sessionId, open); } catch { /* 不核 */ }
+try { if (open.some((x) => x.check)) startChecker(sessionId, open, Date.now(), owner); } catch { /* 不核 */ }
 process.stdout.write([
   inheritedFrom ? inheritedLine(inheritedFrom, lang) : null,
   r.changes.length ? T(`记下了：${r.changes.join('、')}`, `Recorded: ${r.changes.join(', ')}`) : T('没有改动', 'No change'),
   r.problems.length ? T(`问题：${r.problems.join('；')}`, `Problems: ${r.problems.join('; ')}`) : null,
+  // 线清单上判据满足就自动关（D4），所以新记的事当场写判据最划算；核不了的不用补。
+  unchecked.length ? T(`新记的 ${unchecked.join('、')} 没写判据：做完能由机器核（合并、推到、文件、进程退出）就补「${unchecked[0]} 判据：…」，判据满足会自动关；核不了不用补。`,
+    `${unchecked.join(', ')} ${unchecked.length === 1 ? 'has' : 'have'} no check: if a machine can tell it is done (merged, pushed, file, exited), add "${unchecked[0]} check: …" and it closes itself once it holds; skip it if not.`) : null,
   inlineLine(open, lang),
 ].filter(Boolean).join('\n') + '\n');
 process.exit(r.problems.length ? 1 : 0);

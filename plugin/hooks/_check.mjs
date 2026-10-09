@@ -1,18 +1,21 @@
 // 清单项的做完判据（ops-private spec 2026-10-07「清单项的做完判据」D1–D8）。
 //
 // 一项只有模型写「L3 做完」才会关：推送了、PR 合了、文件交出去了，清单都不知道（10-06 实见：交给作者勾的 36 个旧项，
-// 21 个其实已做完或被取代）。现在一项可以带一句机器能核的判据，这里去核；全部满足、项还开着，下一轮点名一次。不自动关。
+// 21 个其实已做完或被取代）。现在一项可以带一句机器能核的判据，这里去核；全部满足、项还开着，下一轮点名一次。
+// 会话清单不自动关（10-07 spec）；线清单上由核查进程自动关（spec 2026-10-09「清单挂在线上」D4、五项第 4 项，_lines.mjs autoClose）。
 //
 // 只认四种：合并 <owner>/<repo>#<n>、推到 <owner>/<repo> <分支> <提交号>、文件 <绝对路径或 ~/…>、进程退出 <pid>；
 // 「；」连写，全部满足才算。其余照记，人工判。不支持「跑一条命令看结果」：钩子替模型跑命令会绕过 Claude Code 的权限确认。
 //
 // 谁核：一轮开头的钩子只读结果（它挡着用户的回车）；一轮结束的钩子和 listctl 发现有该核的，起一个脱离的核查进程
 // （check.mjs），它把结果写进 <状态目录>/<会话>.checks。不用 .json 结尾：app 把状态目录顶层的 .json 都当会话。
+// 认了线的对话按线存：<状态目录>/lines/<线名>.checks，同一条线上几个对话共用一份结果、同时只起一个核查进程。
+// 存在哪由 owner 定：会话号，或 lineOwner(线名) 给的「line:<线名>」。
 
-import { readFileSync, writeFileSync, renameSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stateDir } from './_willow.mjs';
 import { pick } from './_lang.mjs';
@@ -57,21 +60,31 @@ export function parseCheck(text) {
   return { atoms, bad };
 }
 
-export function checksPath(sessionId) {
-  return join(stateDir(), `${sessionId}.checks`);
+const LINE_OWNER = 'line:';
+export const lineOwner = (name) => `${LINE_OWNER}${name}`;
+
+export function checksPath(owner) {
+  if (String(owner).startsWith(LINE_OWNER)) {
+    const name = String(owner).slice(LINE_OWNER.length);
+    // 线名在 _lines.mjs 验过；这里再挡一次路径分隔与上跳，结果文件不能落到线目录外面。
+    if (!name || /[/\\\0]/.test(name) || name.startsWith('.') || name.includes('..')) throw new Error(`线名不合法：${JSON.stringify(name)}`);
+    return join(stateDir(), 'lines', `${name}.checks`);
+  }
+  return join(stateDir(), `${owner}.checks`);
 }
 
 /** 核查结果；没有或读不出都是空的（读不出时下一次核查会重写）。 */
-export function readChecks(sessionId) {
+export function readChecks(owner) {
   try {
-    const c = JSON.parse(readFileSync(checksPath(sessionId), 'utf8'));
+    const c = JSON.parse(readFileSync(checksPath(owner), 'utf8'));
     if (c && typeof c.entries === 'object' && c.entries) return c;
   } catch { /* 见上 */ }
   return { v: 1, entries: {} };
 }
 
-export function writeChecks(sessionId, cache) {
-  const p = checksPath(sessionId);
+export function writeChecks(owner, cache) {
+  const p = checksPath(owner);
+  mkdirSync(dirname(p), { recursive: true });
   const tmp = `${p}.${process.pid}.tmp`;
   writeFileSync(tmp, JSON.stringify(cache));
   renameSync(tmp, p);
@@ -199,10 +212,10 @@ export function recheckForDone(item, cache, opts = {}) {
  * 起一个脱离的核查进程，自己立刻返回（一轮结束的钩子、listctl 用）。没有该核的、锁着、或 WILLOW_CHECK_SPAWN=0 时不起。
  * 返回起没起。
  */
-export function startChecker(sessionId, items, nowMs = Date.now()) {
+export function startChecker(sessionId, items, nowMs = Date.now(), owner = sessionId) {
   if (process.env.WILLOW_CHECK_SPAWN === '0') return false;
-  if (!dueAtoms(items, readChecks(sessionId), nowMs).length) return false;
-  try { if (nowMs - statSync(`${checksPath(sessionId)}.lock`).mtimeMs < LOCK_STALE_MS) return false; } catch { /* 没锁 */ }
+  if (!dueAtoms(items, readChecks(owner), nowMs).length) return false;
+  try { if (nowMs - statSync(`${checksPath(owner)}.lock`).mtimeMs < LOCK_STALE_MS) return false; } catch { /* 没锁 */ }
   const script = fileURLToPath(new URL('./check.mjs', import.meta.url));
   try {
     const child = spawn(process.execPath, [script, '--session', sessionId], { detached: true, stdio: 'ignore', env: process.env });
@@ -225,6 +238,12 @@ function describe(a, e, lang) {
   if (a.kind === 'pushed') return T(`${a.repo} ${a.branch} 已含 ${a.sha.slice(0, 7)}`, `${a.repo} ${a.branch} has ${a.sha.slice(0, 7)}`);
   if (a.kind === 'file') return T(`${a.text.replace(/^(?:文件|file)\s*[：:]?\s*/i, '')} 已存在`, `${a.text.replace(/^(?:文件|file)\s*[：:]?\s*/i, '')} exists`);
   return T(`进程 ${a.pid} 已退出`, `process ${a.pid} has exited`);
+}
+
+/** 判据核到了什么，一句话（自动关时当做完的证据）。 */
+export function checkEvidence(item, cache, lang = 'zh') {
+  const s = itemCheck(item, cache);
+  return s.atoms.map((a, i) => describe(a, s.entries[i], lang)).join(pick(lang, '；', '; '));
 }
 
 /**

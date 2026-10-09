@@ -10,7 +10,7 @@
 
 import { readStdin, parseInput, readState, writeState, quietExit } from './_willow.mjs';
 import { listBlock, listRules, commandRule, listCommand } from './_list.mjs';
-import { validLineName, lineSnapshot } from './_lines.mjs';
+import { validLineName, lineSnapshot, checksOwner } from './_lines.mjs';
 import { selfLine } from './_links.mjs';
 import { cardRule } from './_card.mjs';
 import { sessionLang, pick } from './_lang.mjs';
@@ -37,7 +37,7 @@ try {
   let list = null;
   try {
     list = (line
-      ? listBlock(sessionId, 'full', prev?.turnIndex ?? null, null, lang, undefined, { line, cur: lineSnapshot(line), findCommand: `${listCommand(sessionId)} --find` })
+      ? listBlock(sessionId, 'full', prev?.turnIndex ?? null, null, lang, undefined, { line, cur: lineSnapshot(line), findCommand: `${listCommand(sessionId)} --find`, checksOwner: checksOwner(sessionId, prev) })
       : listBlock(sessionId, 'full', prev?.turnIndex ?? null, null, lang)).text;
     if (list && r?.from) list = pick(lang, '【Wishing-Willow · 清单】', '[Wishing-Willow · List] ') + inheritedLine(r.from, lang) + '\n' + list;
   } catch {

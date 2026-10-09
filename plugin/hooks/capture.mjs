@@ -13,7 +13,7 @@ import {
 import { triggerBlock } from './_triggers.mjs';
 import { inboxText } from './_inbox.mjs';
 import { listBlock, listRules, commandRule, listCommand, authorChanges, idleDue, idleText, openAsked, ACCEPT, suggestedReply, acceptText, REFRESH_TURNS } from './_list.mjs';
-import { validLineName, lineSnapshot, lineAuthorChanges, lineAskText } from './_lines.mjs';
+import { validLineName, lineSnapshot, lineAuthorChanges, lineClosedByCheck, lineAskText, checksOwner } from './_lines.mjs';
 import { inheritList, inheritPending, inheritedLine } from './_inherit.mjs';
 import { cardRule } from './_card.mjs';
 import { linkNews, selfLine } from './_links.mjs';
@@ -175,7 +175,7 @@ try {
   try {
     const r = line
       ? listBlock(sessionId, bypass ? 'always' : 'full', turnNow, listShown, lang, undefined,
-        { line, cur: lineSnapshot(line), findCommand: `${listCommand(sessionId)} --find` })
+        { line, cur: lineSnapshot(line), findCommand: `${listCommand(sessionId)} --find`, checksOwner: checksOwner(sessionId, prev) })
       : listBlock(sessionId, bypass ? 'always' : 'full', turnNow, listShown, lang);
     list = r.text;
     listShown = r.shown;
@@ -204,7 +204,7 @@ try {
     }
     // 做完判据满足、项还开着：点名一次（_check.mjs checkNews）。只读核查进程写下的结果，这里不核——这个钩子挡着回车。
     if (list && Array.isArray(r.items) && r.items.some((x) => x.check)) {
-      const news = checkNews(r.items, readChecks(sessionId), listChecks, lang);
+      const news = checkNews(r.items, readChecks(checksOwner(sessionId, prev)), listChecks, lang);
       listChecks = news.said;
       if (news.lines.length) list += `\n${news.lines.join('\n')}`;
     }
@@ -212,6 +212,12 @@ try {
     // 从上一次 capture 起算：extract 会把 updatedAt 改成一轮结束的时刻，作者在一轮进行中点的会被漏掉。
     const byAuthor = line ? lineAuthorChanges(line, prev?.listAuthorSeen ?? prev?.updatedAt ?? now)
       : authorChanges(sessionId, prev?.listAuthorSeen ?? prev?.updatedAt ?? now);
+    // 线清单上机器核到判据满足、自动关掉的（D4，_lines.mjs autoClose）：说一次，作者看得到是机器关的、模型知道可以重开。
+    const byCheck = line ? lineClosedByCheck(line, prev?.listAuthorSeen ?? prev?.updatedAt ?? now, lang) : [];
+    if (list && byCheck.length) {
+      list += T(`\n机器核到判据满足，关掉了：${byCheck.join('；')}。关错了就写「Lx → 在做：<为什么>」重开，同一句判据不会再自动关；判据不够就改判据。`,
+        `\nClosed by machine because their checks hold: ${byCheck.join('; ')}. If one is wrong, reopen it with "Lx → doing: <why>"; the same check won't close it again, so fix the check if it was not enough.`);
+    }
     if (list && byAuthor.length) {
       list += T(`\n你在面板里改了：${byAuthor.join('、')}（这些是你本人点的，照此更新计划）。`,
         `\nYou changed on the panel: ${byAuthor.join(', ')} (you clicked these yourself; plan accordingly).`);

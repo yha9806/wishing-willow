@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { stateDir } from './_willow.mjs';
 import { applyOps, label, readList } from './_list.mjs';
 import { pick } from './_lang.mjs';
+import { itemCheck, checkEvidence, lineOwner } from './_check.mjs';
 
 export const LINE_EVENT_VERSION = 1;
 
@@ -121,8 +122,8 @@ export function lineCommandedLines(name, sessionId, turnId, norm = (l) => l) {
   return out;
 }
 
-/** 作者在面板里改的（via = author），某一刻之后的改动说明（spec 清单实时 C，换成线清单）。 */
-export function lineAuthorChanges(name, sinceIso) {
+/** 某条路（via）某一刻之后写的改动说明。作者在面板里改的是 author（spec 清单实时 C，换成线清单），机器关的是 check。 */
+export function lineViaChanges(name, sinceIso, via) {
   const p = linePath(name);
   if (!existsSync(p)) return [];
   const out = [];
@@ -130,10 +131,60 @@ export function lineAuthorChanges(name, sinceIso) {
     if (!raw.trim()) continue;
     let e;
     try { e = JSON.parse(raw); } catch { continue; }
-    if (e?.via !== 'author' || (sinceIso && !(String(e.at) > sinceIso))) continue;
+    if (e?.via !== via || (sinceIso && !(String(e.at) > sinceIso))) continue;
     for (const c of Array.isArray(e.change) ? e.change : []) if (typeof c === 'string' && !out.includes(c)) out.push(c);
   }
   return out;
+}
+export const lineAuthorChanges = (name, sinceIso) => lineViaChanges(name, sinceIso, 'author');
+
+/** 某一刻之后机器关掉、现在还是关着的件：「L3 标题（机器核到：…）」。重开过的不再列。 */
+export function lineClosedByCheck(name, sinceIso, lang = 'zh') {
+  const r = readLine(name);
+  const p = linePath(name);
+  if (!r || !existsSync(p)) return [];
+  const ids = [];
+  for (const raw of readFileSync(p, 'utf8').split('\n')) {
+    if (!raw.trim()) continue;
+    let e;
+    try { e = JSON.parse(raw); } catch { continue; }
+    if (e?.via === 'check' && e.item?.status === '做完' && (!sinceIso || String(e.at) > sinceIso) && !ids.includes(e.id)) ids.push(e.id);
+  }
+  const now = new Map(r.items.map((x) => [x.id, x]));
+  return ids.map((id) => now.get(id)).filter((x) => x && x.status === '做完')
+    .map((x) => (lang === 'en' ? `${x.id} ${x.text} (${x.evidence ?? ''})` : `${x.id} ${x.text}（${x.evidence ?? ''}）`));
+}
+
+/** 核查结果存在哪（_check.mjs checksPath 的 owner）：认了线按线存，没认按会话存。 */
+export function checksOwner(sessionId, state) {
+  return state?.line && validLineName(state.line) ? lineOwner(state.line) : sessionId;
+}
+
+/**
+ * 机器核到判据全部满足、件还开着的，关掉（D4；五项第 4 项改了 10-07 spec 的「不自动关」）。
+ * 只关线清单上的：会话清单照旧只点名。事件记 via = check，证据写核到了什么；下一轮开头 capture 列出来（lineViaChanges）。
+ * 人工判的（判据里有认不出的部分）、没满足、核不了的都不动。返回关掉的编号。
+ */
+export function autoClose(name, cache, meta = {}, lang = 'zh') {
+  const cur = readLine(name);
+  // 同一句判据只自动关一次：机器关了、有人重开，说明判据不够，再关就成了来回打转；改了判据（「L3 判据：…」）才再关。
+  const met = (cur?.items ?? []).filter((x) => isOpen(x) && typeof x.check === 'string' && x.check
+    && x.autoClosedCheck !== x.check && itemCheck(x, cache).state === 'met');
+  if (!met.length) return [];
+  const T = (zh, en) => pick(lang, zh, en);
+  const ops = met.map((x) => ({ op: 'done', id: x.id, note: T(`机器核到：${checkEvidence(x, cache, lang)}`, `checked by machine: ${checkEvidence(x, cache, lang)}`) }));
+  writeLine(name, ops, { ...meta, via: 'check' }, { lang, ctx: { checks: cache, now: meta.at ?? new Date().toISOString() },
+    patch: (x) => { if (x.status === '做完' && x.check) x.autoClosedCheck = x.check; } });
+  return met.map((x) => x.id);
+}
+
+/**
+ * 新记的事没写判据（D4：新记的事当场写「怎么算做完」）：在做、等别的这两种多半落在提交、PR、文件上，提醒补一句；
+ * 等你的是作者拍板，机器核不了，不提醒。返回编号。
+ */
+export function missingChecks(before, after) {
+  const had = new Set((before ?? []).map((x) => x.id));
+  return (after ?? []).filter((x) => !had.has(x.id) && (x.status === '在做' || x.status === '等') && !x.check).map((x) => x.id);
 }
 
 /**
@@ -228,12 +279,14 @@ const mentions = (change, id) => new RegExp(`(?<![A-Za-z0-9])${id}(?![0-9])`).te
  * 带新增的在锁里做；只改已有的不加锁。改了的件各追加一行，一次写完。
  * 返回 applyOps 的结果（items、changes、problems）加上 written（追加了几行）。
  */
-export function writeLine(name, ops, meta = {}, { lang = 'zh', ctx = {} } = {}) {
+export function writeLine(name, ops, meta = {}, { lang = 'zh', ctx = {}, patch = null } = {}) {
   const run = () => {
     const cur = readLine(name);
     const before = new Map((cur?.items ?? []).map((x) => [x.id, JSON.stringify(x)]));
     const turn = { turnId: meta.turnId ?? null, turnIndex: meta.turnIndex ?? null };
     const r = applyOps(cur?.items ?? [], ops, turn, lang, ctx);
+    // patch：改了的件写下去之前再加几个字段（autoClose 记下关它时的判据）。
+    if (typeof patch === 'function') for (const x of r.items) if (before.get(x.id) !== JSON.stringify(x)) patch(x);
     const at = meta.at ?? new Date().toISOString();
     const events = r.items
       .filter((x) => before.get(x.id) !== JSON.stringify(x))
