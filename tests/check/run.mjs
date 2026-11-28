@@ -16,6 +16,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const HOOKS = join(HERE, '..', '..', 'plugin', 'hooks');
 const STATE = mkdtempSync(join(tmpdir(), 'willow-check-'));
 process.env.WILLOW_STATE_DIR = STATE;   // 在读进模块之前：stateDir() 每次现读环境变量，这里先设好
+// 这套测的是终端会话：从桌面端会话里跑测试时，环境里带着 CLAUDE_CODE_ENTRYPOINT=claude-desktop，
+// 钩子会只留开头四行（_willow.mjs isDesktop）。钉回终端；桌面端另由 tests/desktop 测。
+process.env.CLAUDE_CODE_ENTRYPOINT = 'cli';
 
 let mod = {};
 try { mod = await import(pathToFileURL(join(HOOKS, '_check.mjs')).href); } catch (e) { console.log(`  （_check.mjs 读不进来：${e?.code ?? e?.message ?? e}）`); }

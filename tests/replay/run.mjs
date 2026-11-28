@@ -20,6 +20,9 @@ const HOOKS = join(REPO, 'plugin', 'hooks');
 const CASES = join(HERE, 'cases');
 
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
+// 这套测的是终端会话：从桌面端会话里跑测试时，环境里带着 CLAUDE_CODE_ENTRYPOINT=claude-desktop，
+// 钩子会只留开头四行（_willow.mjs isDesktop）。钉回终端；桌面端另由 tests/desktop 测。
+process.env.CLAUDE_CODE_ENTRYPOINT = 'cli';
 
 /** 跑一个 hook，返回 {code, stdout, stderr}。stdin 以原始字节喂入（畸形输入也要能喂）。 */
 function runHook(script, stdinPath, stateDir, extraEnv) {

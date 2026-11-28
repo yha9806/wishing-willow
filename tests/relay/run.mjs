@@ -19,6 +19,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HOOKS = process.env.WILLOW_HOOKS_DIR || join(ROOT, 'plugin', 'hooks');
 
+// 这套测的是终端会话：从桌面端会话里跑测试时，环境里带着 CLAUDE_CODE_ENTRYPOINT=claude-desktop，
+// 钩子会只留开头四行（_willow.mjs isDesktop）。钉回终端；桌面端另由 tests/desktop 测。
+process.env.CLAUDE_CODE_ENTRYPOINT = 'cli';
 function run(hook, payload, extraEnv) {
   const dir = mkdtempSync(join(tmpdir(), 'willow-relay-'));
   const env = { ...process.env, WILLOW_STATE_DIR: dir, ...extraEnv };

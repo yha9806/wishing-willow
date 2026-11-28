@@ -23,6 +23,9 @@ const REPO = join(HERE, '..', '..');
 const PLUGIN_ROOT = join(REPO, 'plugin');
 const HOOKS_JSON = join(PLUGIN_ROOT, 'hooks', 'hooks.json');
 
+// 这套测的是终端会话：从桌面端会话里跑测试时，环境里带着 CLAUDE_CODE_ENTRYPOINT=claude-desktop，
+// 钩子会只留开头四行（_willow.mjs isDesktop）。钉回终端；桌面端另由 tests/desktop 测。
+process.env.CLAUDE_CODE_ENTRYPOINT = 'cli';
 const failures = [];
 let skipped = 0;
 
@@ -205,6 +208,20 @@ if (bin) {
     invented.length === 0,
     invented.length ? `运行时不存在：${invented.join('、')}` : ''
   );
+}
+
+// 桌面端怎么认（_willow.mjs isDesktop）：钩子载荷里没有界面字段，只能看环境里的 CLAUDE_CODE_ENTRYPOINT。
+// 从装着的 claude 里核两句：它自己判断桌面端用的就是 === "claude-desktop"；没人预设时，终端交互定成 cli、-p 定成 sdk-cli。
+// 哪天 Claude Code 改了名字，这里先红——桌面端就会悄悄退回整套注入，没有别的地方会报。
+// 2.1.330 实测（2026-11-28）：钩子进程拿得到这个变量，桌面二进制下是 claude-desktop，终端 claude -p 下是 sdk-cli。
+if (!bin) {
+  skip('claude 二进制里桌面端的认法', '本机找不到 claude');
+} else {
+  const buf = readFileSync(bin);
+  check('claude 自己认桌面端用的是 CLAUDE_CODE_ENTRYPOINT==="claude-desktop"',
+    buf.includes('CLAUDE_CODE_ENTRYPOINT==="claude-desktop"'), '二进制里找不到这一句：桌面端的认法可能改了');
+  check('没人预设时 claude 把终端定成 cli、把 -p 定成 sdk-cli',
+    buf.includes('"CLAUDE_CODE_ENTRYPOINT",') && buf.includes('?"sdk-cli":"cli")'), '二进制里找不到这一句');
 }
 
 console.log('');
