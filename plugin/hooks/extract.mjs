@@ -22,6 +22,7 @@ import { readChecks, startChecker, recheckForDone } from './_check.mjs';
 const REPLY_PATH = process.env.WILLOW_REPLY_PATH || 'shadow';
 
 try {
+  if (process.env.WILLOW_SKIP === '1') quietExit();  // 中继进程不记，见 capture.mjs
   const input = parseInput(readStdin());
   if (!input) quietExit();
 

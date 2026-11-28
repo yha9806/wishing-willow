@@ -63,6 +63,10 @@ const reminder = (lang) => pick(lang, REMINDER_ZH, REMINDER_EN) + listRules(lang
 // 「不发送」被切掉，意思正好反过来。截断名字是安全的，截断解码是危险的。
 
 try {
+  // 中继进程不记（2026-11-28）：Antigravity 的 claude-desktop-bridge 每转发一次就起一个 claude -p，
+  // 它的提示词是中继指令，不是作者说的话。11-18 到 11-25 有 32 个这样的会话被记成 origin: user。
+  // 中继给自己的 claude -p 设 WILLOW_SKIP=1，四个入口钩子见到就什么都不做。
+  if (process.env.WILLOW_SKIP === '1') quietExit();
   const input = parseInput(readStdin());
   if (!input) quietExit();
 

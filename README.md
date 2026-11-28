@@ -235,6 +235,7 @@ node tests/triggers/run.mjs    # the trigger list's check command
 node tests/list/run.mjs        # the list line: when dated items show
 node tests/claim/run.mjs       # "done" claims against a source's verdict
 node tests/check/run.mjs       # done conditions: wording, the four kinds (fake gh), the checker, naming once
+node tests/relay/run.mjs       # a relay's own claude -p (WILLOW_SKIP=1) is not recorded
 cd macos && swift test         # the app: 66 tests in 20 suites
 ```
 

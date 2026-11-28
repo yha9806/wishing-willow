@@ -21,6 +21,7 @@ const HEAD_EN = '[Wishing-Willow · After compaction] The context was just compa
   + 'may be gone. Here they are again. Anything already finished or changed this turn, add at the end of your reply as described below.';
 
 try {
+  if (process.env.WILLOW_SKIP === '1') quietExit();  // 中继进程不记，见 capture.mjs
   const input = parseInput(readStdin());
   if (!input || input.source !== 'compact') quietExit();
   const sessionId = input.session_id;
