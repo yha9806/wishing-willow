@@ -1,0 +1,75 @@
+{
+  "note": "按轮分流（作者 2026-11-28 选 C，ops-private evidence/2026-11-28-shadow-report）：回复末尾的「清单变化：」，这一轮一条清单命令都没跑，就写清单（回复是这一轮唯一的记法）；这一轮跑过命令，就只写影子（命令记过的再写进清单就是重复）。第一轮没跑命令：壬进清单，影子没有。第二轮先用命令记了癸，回复里复述癸（一字不差，照旧跳过）又写了子：子只进影子。env 清空开关，用代码里的默认值：默认留 shadow，第一轮的壬就进不了清单，这个用例变红；默认改回 list，子就进了清单，也变红。",
+  "session_id": "test-sess-119",
+  "env": {
+    "WILLOW_REPLY_PATH": ""
+  },
+  "steps": [
+    {
+      "append": "transcript.pre.jsonl"
+    },
+    {
+      "hook": "capture",
+      "input": "ups-a.json"
+    },
+    {
+      "append": "transcript.turn-a.jsonl"
+    },
+    {
+      "hook": "extract",
+      "input": "stop-a.json"
+    },
+    {
+      "hook": "capture",
+      "input": "ups-b.json",
+      "stdout": "inject",
+      "context_includes": [
+        "合成事项壬要不要做"
+      ]
+    },
+    {
+      "append": "transcript.turn-b1.jsonl"
+    },
+    {
+      "hook": "listctl",
+      "input": "cmd-add-b.json",
+      "stdout_includes": [
+        "记下了：新增 L2"
+      ]
+    },
+    {
+      "append": "transcript.turn-b2.jsonl"
+    },
+    {
+      "hook": "extract",
+      "input": "stop-b.json"
+    }
+  ],
+  "list_items": {
+    "L1": {
+      "status": "等你",
+      "text": "合成事项壬要不要做"
+    },
+    "L2": {
+      "status": "在做",
+      "text": "合成事项癸"
+    },
+    "L3": null
+  },
+  "shadow_lines": 1,
+  "shadow_items": {
+    "L1": {
+      "status": "等你",
+      "text": "合成事项壬要不要做"
+    },
+    "L2": {
+      "status": "在做",
+      "text": "合成事项癸"
+    },
+    "L3": {
+      "status": "以后",
+      "text": "合成事项子"
+    },
+    "L4": null
+  }
+}

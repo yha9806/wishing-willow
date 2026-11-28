@@ -16,10 +16,13 @@ import { claimProblem } from './_claim.mjs';
 import { retryInherit } from './_inherit.mjs';
 import { readChecks, startChecker, recheckForDone } from './_check.mjs';
 
-// 清单对照（ops-private spec 2026-10-09 D8）：回复末尾的「清单变化：」照旧解析，算出本来会写的那份快照，
-// 只写进 <会话>.shadow.jsonl，不写清单；清单只认命令（listctl.mjs）。数影子里有、同一轮命令没记的，就是关掉这条路会漏的。
-// 改回写清单：把下面的 'shadow' 改成 'list'。环境变量只给测试用（tests/replay 钉成 list）。
-const REPLY_PATH = process.env.WILLOW_REPLY_PATH || 'shadow';
+// 回复末尾的「清单变化：」写到哪（ops-private spec 2026-10-09 D8 的对照，11-28 报数后作者选 C）：
+//   by-turn（默认）：这一轮跑过清单命令（listctl.mjs），就只写 <会话>.shadow.jsonl——命令记过的再写进清单就是重复，
+//                   影子期 3173 条里同轮重复占 78%；一条命令都没跑，回复是这一轮唯一的记法，照写清单——影子期这类 474 条，
+//                   其中更早被命令记过的（跨轮重复）2 条。
+//   shadow：一律只写影子（10-09 到 11-28 的默认）；list：一律写清单（10-09 以前）。
+// 换回哪一种都只改下面这一个词。环境变量只给测试用（tests/replay 钉成 list）。
+const REPLY_PATH = process.env.WILLOW_REPLY_PATH || 'by-turn';
 
 try {
   if (process.env.WILLOW_SKIP === '1') quietExit();  // 中继进程不记，见 capture.mjs
@@ -65,12 +68,14 @@ try {
 
   let held = null;
   if (!desktop) try {
-    // 已经执行过的消息不再执行：压缩会把它们原样重写进这一轮后面（见 appliedRows、turnSlice）。
-    const shadow = REPLY_PATH === 'shadow';
-    const done = appliedRows(sessionId, { shadow });
-    const fresh = turnAssistantRows(input, prev).filter((r) => r.uuid === null || !done.has(r.uuid));
     // 这一轮已经用命令记过的行（listctl.mjs），回复末尾又写了一遍的，不再执行。
     const commanded = commandedLines(sessionId, prev?.turnId ?? null);
+    // 写影子还是写清单：按轮分流看这一轮跑没跑过清单命令（见上面 REPLY_PATH）。
+    const shadow = REPLY_PATH === 'shadow' || (REPLY_PATH === 'by-turn' && commanded.size > 0);
+    // 已经执行过的消息不再执行：压缩会把它们原样重写进这一轮后面（见 appliedRows、turnSlice）。
+    // 只要可能写过影子，影子里记过的也算执行过：同一轮结束钩子跑第二次时，前一次可能写进了清单或影子里的任何一边。
+    const done = appliedRows(sessionId, { shadow: REPLY_PATH !== 'list' });
+    const fresh = turnAssistantRows(input, prev).filter((r) => r.uuid === null || !done.has(r.uuid));
     const ops = parseOps(fresh.flatMap((r) => r.texts)).filter((o) => !(o.raw && commanded.has(normLine(o.raw))));
     // 一轮很长、中途没用命令记过、变化全攒到末尾：下一轮说出来（spec 清单实时 A）。
     // 一轮多长按记录里这一轮第一条与最后一条消息算；读不到开头再退回 capture 跑的时刻。
