@@ -5,7 +5,7 @@
 // returns, so every path here either succeeds quickly or gives up silently.
 // Nothing in this plugin is important enough to interrupt someone's work.
 
-import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync, readdirSync, statSync, unlinkSync, openSync, readSync, closeSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, renameSync, mkdirSync, existsSync, readdirSync, statSync, unlinkSync, openSync, readSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
@@ -100,8 +100,40 @@ export function logPath(sessionId) {
  *
  * 它存在的唯一理由是那个可证伪的验收指标：漂移发生在第 N 轮、人第 M 轮才发现，
  * M−N 就是代价。没有历史，这个数永远算不出来。
+ *
+ * 所以每一轮同时追加进归档（archiveDir），归档不截、不删（作者 2026-11-29 批 P6）。
+ * 活日志照旧只留 LOG_KEEP 条，刘海读它；以前截掉的和一周后整份删掉的，现在都在归档里。
+ * 归档写不进去不挡活日志：归档是另一条路，失败了下次清理时再补。
  */
 const LOG_KEEP = 20;
+
+/** 轮次日志的归档目录。WILLOW_ARCHIVE_DIR 可以改；不设就在状态目录下的 archive/。 */
+export function archiveDir() {
+  return process.env.WILLOW_ARCHIVE_DIR || join(stateDir(), 'archive');
+}
+
+function archivePath(sessionId) {
+  const id = safeId(sessionId);
+  return id ? join(archiveDir(), `${id}.log.jsonl`) : null;
+}
+
+/**
+ * 把这些行补进归档里还没有的部分。行按原样比对：同一轮写出的行逐字相同。
+ * 成功（包括本来就都有）返回 true；写不进去返回 false，调用方据此决定活日志能不能移走。
+ */
+function archiveLines(sessionId, rows) {
+  const a = archivePath(sessionId);
+  if (!a) return false;
+  try {
+    mkdirSync(archiveDir(), { recursive: true });
+    const have = existsSync(a) ? new Set(readFileSync(a, 'utf8').split('\n').filter((l) => l.trim())) : new Set();
+    const missing = rows.filter((l) => !have.has(l));
+    if (missing.length) appendFileSync(a, missing.join('\n') + '\n', 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function appendTurnLog(sessionId, entry) {
   const p = logPath(sessionId);
@@ -112,7 +144,14 @@ export function appendTurnLog(sessionId, entry) {
     if (existsSync(p)) {
       lines = readFileSync(p, 'utf8').split('\n').filter((l) => l.trim());
     }
-    lines.push(JSON.stringify(entry));
+    const row = JSON.stringify(entry);
+    // 归档：已经有了就只追加这一行（不读整份）；还没有就先把活日志整份种进去，装上之前的轮次也留下。
+    try {
+      const a = archivePath(sessionId);
+      if (a && existsSync(a)) appendFileSync(a, row + '\n', 'utf8');
+      else archiveLines(sessionId, [...lines, row]);
+    } catch { /* 归档失败不挡活日志；清理时 archiveLines 再补 */ }
+    lines.push(row);
     const kept = lines.slice(-LOG_KEEP).join('\n') + '\n';
     const tmp = `${p}.${process.pid}.tmp`;
     writeFileSync(tmp, kept, 'utf8');
@@ -212,6 +251,15 @@ export function isSystemEnvelope(prompt) {
   return rest.trim() === '';
 }
 
+/** 剥掉信封块（system-reminder 等被塞在人话前面的东西），剩下的是人说的。tools/misreads 用它看作者下一条的开头。 */
+export function stripEnvelopes(prompt) {
+  if (typeof prompt !== 'string') return '';
+  if (!BLOCK) return prompt.trim();
+  let rest = prompt, prev;
+  do { prev = rest; rest = rest.replace(BLOCK, ''); } while (rest !== prev);
+  return rest.trim();
+}
+
 export function shouldBypass(prompt) {
   if (typeof prompt !== 'string') return true;
   const t = prompt.trim();
@@ -237,6 +285,8 @@ export function quietExit() {
  * 两条都是事实判断，不涉及内容。任何一条不满足就留着 —— 留一个过期文件的代价
  * 是几百字节，删错一个正在用的文件的代价是那个会话的整轮记录。
  * 只在 Stop 里调用：它不挡用户的回车。
+ *
+ * 轮次日志不删：先把归档里还没有的行补进去，补成了才移走活日志；补不进去就留着（2026-11-29）。
  */
 const PRUNE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -260,8 +310,15 @@ export function pruneState(keepId) {
       let mtime;
       try { mtime = statSync(p).mtimeMs; } catch { continue; }
       if (now - mtime < PRUNE_AFTER_MS) continue;
+      // 日志先进归档。进不去就连状态文件一起留着：状态文件没了，下次清理就找不到这份日志了。
+      const log = join(dir, `${id}.log.jsonl`);
+      if (existsSync(log)) {
+        let rows = null;
+        try { rows = readFileSync(log, 'utf8').split('\n').filter((l) => l.trim()); } catch { rows = null; }
+        if (!rows || !archiveLines(id, rows)) continue;
+        try { unlinkSync(log); } catch { /* 下次再说 */ }
+      }
       try { unlinkSync(p); } catch { /* 下次再说 */ }
-      try { unlinkSync(join(dir, `${id}.log.jsonl`)); } catch { /* 可能本来就没有 */ }
     }
   } catch { /* 清理失败从来不是要紧事 */ }
 }
@@ -292,7 +349,7 @@ const SCAN_LINES = 12;   // the declaration belongs at the top of a message or n
  * there were 9). Returns null unless a decode line is found; a lone tag means
  * nothing on its own.
  */
-function scanMessage(message) {
+export function scanMessage(message) {
   if (typeof message !== 'string' || !message) return null;
   let seen = 0;
   let fence = null;
@@ -754,7 +811,7 @@ function isUserTurn(row) {
 }
 
 /** Assistant text blocks, in order. */
-function assistantTexts(row) {
+export function assistantTexts(row) {
   if (row?.type !== 'assistant' || row.isSidechain === true) return [];
   const c = row.message?.content;
   if (typeof c === 'string') return [c];

@@ -182,7 +182,7 @@ flowchart LR
 | | |
 |---|---|
 | `UserPromptSubmit` | Writes your prompt **verbatim** to `~/.claude/willow/<session>.json`. Asks the model to open with the four lines, and hands it the open items of the list. Pure acknowledgements ("ok", "thanks"), slash commands and system envelopes are skipped; a short instruction such as "push it" or "don't send yet" is not. |
-| `Stop` | Reads the transcript of the turn that just ended and looks for the declaration at the top of the model's messages. Found → records the reading and the tag. Not found → leaves it `null`. Also applies a *list changes* block from the reply, and prunes state files whose process is gone and that nobody has touched for a week. |
+| `Stop` | Reads the transcript of the turn that just ended and looks for the declaration at the top of the model's messages. Found → records the reading and the tag. Not found → leaves it `null`. Also applies a *list changes* block from the reply, and prunes state files whose process is gone and that nobody has touched for a week (the turn log goes to the archive first). |
 | `SessionStart` | After Claude Code compacts the conversation, hands the list and its rules back to the model. |
 | `SessionEnd` | Writes `endedAt` into the state file and touches nothing else. |
 | `statusLine` | Prints two rows: your prompt and the reading. |
@@ -218,6 +218,8 @@ The hook input field carrying your prompt is `prompt`; the documentation says `u
 ## The turn log
 
 Alongside the state file, each session gets `<session>.log.jsonl` — the last twenty turns, one line each: what you said, how the model read it, the tag, whether the plugin asked at all, and when the turn started and ended.
+
+Every turn is also appended to `archive/<session>.log.jsonl` (or `$WILLOW_ARCHIVE_DIR`), which is never trimmed or deleted. The live file keeps twenty lines for the notch app; when a stale session is cleaned up, whatever the archive lacks is moved there first, and if the archive cannot be written the live file stays.
 
 It exists for one number: *drift happened at turn N, you noticed at turn M*, which cannot be computed without history. **It is an index, not a source of truth.** Every load-bearing field can be recomputed from the transcript, the transcript wins if they disagree, and you can delete the log whenever you like. Whether the plugin asked is recorded, because without it a turn that was never asked looks the same as one where the model was asked and said nothing.
 
