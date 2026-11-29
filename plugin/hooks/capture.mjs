@@ -8,7 +8,7 @@
 import { statSync } from 'node:fs';
 import {
   SCHEMA, readStdin, parseInput, readPrompt, readState, writeState, shouldBypass, isSystemEnvelope,
-  appendTurnLog, findDeclaration, interruptedSince, quietExit, envelopeRulesProblem,
+  appendTurnLog, findDeclaration, interruptedSince, quietExit, envelopeRulesProblem, isDesktop, entrypoint,
 } from './_willow.mjs';
 import { triggerBlock } from './_triggers.mjs';
 import { inboxText } from './_inbox.mjs';
@@ -56,6 +56,8 @@ const REMINDER_EN =
 // 长清单的写法：压缩之后 compacted.mjs 要原样重交，所以只有一份（_list.mjs listRules）。
 // 计划卡的写法跟在清单写法后面（_card.mjs，轻计划 D1–D4）。
 const reminder = (lang) => pick(lang, REMINDER_ZH, REMINDER_EN) + listRules(lang) + '\n' + cardRule(lang);
+// 桌面端只要开头四行（_willow.mjs isDesktop）：清单、「下一步」、计划卡交给桌面端自己的任务清单和下一步框。
+const fourLines = (lang) => pick(lang, REMINDER_ZH, REMINDER_EN).trimEnd();
 
 // 标签那一行是给菜单栏／刘海那条常亮层用的：刘海 156pt，11pt 中文大约 14 个字，
 // 一句解码放不下。它必须由模型自己压，**不能由读方截断解码行** —— 实测
@@ -63,6 +65,10 @@ const reminder = (lang) => pick(lang, REMINDER_ZH, REMINDER_EN) + listRules(lang
 // 「不发送」被切掉，意思正好反过来。截断名字是安全的，截断解码是危险的。
 
 try {
+  // 中继进程不记（2026-11-28）：Antigravity 的 claude-desktop-bridge 每转发一次就起一个 claude -p，
+  // 它的提示词是中继指令，不是作者说的话。11-18 到 11-25 有 32 个这样的会话被记成 origin: user。
+  // 中继给自己的 claude -p 设 WILLOW_SKIP=1，四个入口钩子见到就什么都不做。
+  if (process.env.WILLOW_SKIP === '1') quietExit();
   const input = parseInput(readStdin());
   if (!input) quietExit();
 
@@ -94,7 +100,10 @@ try {
   // 这一轮写给模型的话用哪种语言：人说的、够长的原话才作数；系统信封、斜杠命令、短确认沿用上一轮（_lang.mjs）。
   const lang = origin === 'user' && !bypass ? promptLang(said, prev?.lang ?? null) : sessionLang(prev);
   const T = (zh, en) => pick(lang, zh, en);
-  const accept = origin === 'user' ? acceptText(prompt, prev?.next, lang) : null;
+  // 桌面端：不注入清单与「下一步」那一套，后面凡是清单的都跳过（作者 2026-11-28）。待触发条目、留言照旧。
+  const desktop = isDesktop();
+  // 一键接受跟着「下一步」末尾的 回「…」走；桌面端不写那一行，「.」就只是「.」。
+  const accept = origin === 'user' && !desktop ? acceptText(prompt, prev?.next, lang) : null;
 
   // 上一轮还没结束（Stop 还没写下 turnEndedAt）而且是用户发起的。
   const inFlight = !!prev && prev.turnEndedAt === null && prev.origin === 'user';
@@ -156,13 +165,13 @@ try {
   // （09-28 实见，早 0.2 秒），那一次判成新会话。这种下一轮再查，轮中的补查点也会查（_inherit.mjs）；
   // 真正的新会话按「第一条消息比第一次查的时刻早多少」判，一查到就是定论。第一次查就是这个会话的第一次 capture
   // （之前没有状态）；旧版本写的状态里没有 since，不知道就传 null，退回五分钟的旧判据。
-  if (inheritPending(listInherit)) {
+  if (!desktop && inheritPending(listInherit)) {
     const since = prev ? (typeof listInherit?.since === 'number' ? listInherit.since : null) : Date.parse(now);
     try { listInherit = inheritList(sessionId, input.transcript_path, (prev?.turnIndex ?? -1) + 1, since); } catch (e) {
       listInherit = { from: null, at: now, why: 'error', error: String(e?.message ?? e).slice(0, 200) };
     }
   }
-  try {
+  if (!desktop) try {
     const r = listBlock(sessionId, bypass ? 'always' : 'full', (prev?.turnIndex ?? -1) + 1, listShown, lang);
     list = r.text;
     listShown = r.shown;
@@ -241,6 +250,7 @@ try {
     promptField,
     origin,
     lang,                  // 写给模型的话用的语言（zh / en）；compacted、listctl、状态栏跟着它
+    entrypoint: entrypoint(),   // 跑在哪个界面（CLAUDE_CODE_ENTRYPOINT：claude-desktop / cli / sdk-cli …）；桌面端只留开头四行（_willow.mjs isDesktop）
     // 这一条是在上一轮进行中追加进来的（见上）。桌面端聊天记录只存一轮里第一次调用工具之前的文字和最后一段文字
     // （2026-09-13 实测），Claude 之后写的理解多半进不了文件——找不到不等于没写，读方显示「无法核对」。
     midTurn,
@@ -271,7 +281,7 @@ try {
   });
 
   // 上一轮计划卡超长或少了「→ 怎么验」：这一轮说一次，短确认的轮次也说（extract 写，_card.mjs）。
-  const card = typeof prev?.cardProblem === 'string' ? prev.cardProblem : null;
+  const card = !desktop && typeof prev?.cardProblem === 'string' ? prev.cardProblem : null;
   // 上一轮回复说做完了、本会话所属的留言判的是没就绪：这一轮说一次，跟在留言后面、同一个出口（extract 写，_claim.mjs）。
   // 短确认的轮次也说。上面写状态时已经清掉：这一轮被打断、压缩之后，都不再说。
   const claim = typeof prev?.claimProblem === 'string' ? prev.claimProblem : null;
@@ -287,7 +297,8 @@ try {
       additionalContext: (envelopeRulesProblem && !bypass
         ? T(`【Wishing-Willow】${envelopeRulesProblem}：后台通知等可能被当成你的话记下。\n`,
           `[Wishing-Willow] ${envelopeRulesProblem}: background notifications may be recorded as the user's words.\n`) : '')
-        + [accept, bypass ? null : `${reminder(lang)}\n${commandRule(sessionId, lang)}\n${selfLine(sessionId, lang)}`, card, block, list, inbox, claim].filter(Boolean).join('\n\n'),
+        + [accept, bypass ? null : desktop ? fourLines(lang) : `${reminder(lang)}\n${commandRule(sessionId, lang)}\n${selfLine(sessionId, lang)}`,
+          card, block, list, inbox, claim].filter(Boolean).join('\n\n'),
     },
   }));
   process.exit(0);

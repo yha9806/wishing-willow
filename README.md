@@ -131,6 +131,8 @@ The loop can also leave its verdict on the manuscript in its note: `"verdict": {
 
 Each item is in one of five states: **doing**, **waiting on you**, **waiting on something else** (CI, a reply, another session), **later**, and **done**. Claude changes the list only by writing lines, either in a *list changes* block at the end of a reply or with a command in the middle of a turn, so the notch updates at once. The hook numbers the items; Claude cannot renumber or silently delete one.
 
+There is no list in the Claude Code desktop app (the Code tab). The desktop app has its own task list and next-step box, so there the plugin injects only the four opening lines: no list, list changes, "Next:" line or plan card, and nothing is written to the list; on the notch a desktop conversation shows no list, not even one recorded before this change. The hooks read `CLAUDE_CODE_ENTRYPOINT`; `claude-desktop` means the desktop app. Terminal sessions are unchanged.
+
 - An item leaves only through a line that says so: *done* needs evidence (a commit, a CI run), *dropped* needs a reason. A line that points at an item that does not exist is recorded as a problem, not ignored.
 - Each row shows the item's number and its original wording; when it changes state with a note, the note — what is needed now — sits on a second line, and an item waiting on something else says what.
 - Evidence and predictions are kept apart: an item with a commit or a file behind it says so; one without is Claude's forecast.
@@ -235,7 +237,9 @@ node tests/triggers/run.mjs    # the trigger list's check command
 node tests/list/run.mjs        # the list line: when dated items show
 node tests/claim/run.mjs       # "done" claims against a source's verdict
 node tests/check/run.mjs       # done conditions: wording, the four kinds (fake gh), the checker, naming once
-cd macos && swift test         # the app: 66 tests in 20 suites
+node tests/relay/run.mjs       # a relay's own claude -p (WILLOW_SKIP=1) is not recorded
+node tests/desktop/run.mjs     # the desktop app gets only the four lines; terminals unchanged (each check has a terminal control)
+cd macos && swift test         # the app: 88 tests in 27 suites
 ```
 
 **replay** runs the hooks against recorded turns and checks the resulting state: drifts with and without a declaration, a declaration buried before a dozen tool calls, an earlier turn's declaration that must *not* be reused, bypass paths, malformed input, English labels, system envelopes, quoted declarations, interrupted and mid-turn messages, and the list — added, moved, done with and without evidence, changed mid-turn by command, changed by the author on the panel, saved to the end of a long turn, checked again after a commit, named when it has not moved for long, a commit id in a title, a basis with brackets inside it, a commit named inside a heredoc or a quoted string (not a commit) and one behind an environment assignment (a commit), tied to another conversation's item, handed back after a compaction, carried over to a resumed session, what an item blocks, which of the manuscript's to-do items it belongs to and which of those nothing belongs to, and a `Next:` line that names no open item. One case pins the exact key set of the state file, so no field that scores the two lines can be added by accident. The requests in these cases are made up, in the shape of real ones.

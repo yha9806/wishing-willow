@@ -9,7 +9,18 @@ import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync, readdir
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
-export const SCHEMA = 19;   // 19：加 listChecks（做完判据满足后点过名的项）；18：加 listLinks（挂在别的对话编号上的项，说过的结论）；17：加 listSweep（上一轮提交过时请模型逐条核的等你）与 listSwept（各项上次核的轮次）；16：加 listHeld（一轮很长、清单变化全攒到末尾）与 listAuthorSeen（作者面板改动说到哪）；11：加 plan、next（计划块与「下一步」）、touched（本会话动过的路径）、shown（上一轮说过的待触发条目）；12：加 listShown（长清单上次完整列出）；13：加 lang（写给模型的话用的语言）；14：加 listInherit（续接时从前身继承清单）；15：加 nextProblem（「下一步」没点清单编号）
+export const SCHEMA = 20;   // 20：加 entrypoint（这场对话跑在哪个界面，见 isDesktop）；19：加 listChecks（做完判据满足后点过名的项）；18：加 listLinks（挂在别的对话编号上的项，说过的结论）；17：加 listSweep（上一轮提交过时请模型逐条核的等你）与 listSwept（各项上次核的轮次）；16：加 listHeld（一轮很长、清单变化全攒到末尾）与 listAuthorSeen（作者面板改动说到哪）；11：加 plan、next（计划块与「下一步」）、touched（本会话动过的路径）、shown（上一轮说过的待触发条目）；12：加 listShown（长清单上次完整列出）；13：加 lang（写给模型的话用的语言）；14：加 listInherit（续接时从前身继承清单）；15：加 nextProblem（「下一步」没点清单编号）
+
+/**
+ * 这场对话跑在 Claude Code 桌面 app（Code 页）里。桌面端自带任务清单和下一步框，许愿柳在那里只留开头四行：
+ * 清单、清单变化、「下一步」、计划卡、会话号、一键接受都不注入，清单也不写（作者 2026-11-28 定）。终端会话照旧。
+ *
+ * 认法是钩子进程环境里的 CLAUDE_CODE_ENTRYPOINT。桌面 app 起 claude 时预设成 claude-desktop，claude 不改写已有的值；
+ * 终端交互是 cli，claude -p 是 sdk-cli。Claude Code 自己判断桌面端也是 === "claude-desktop"（2.1.330 二进制，
+ * tests/runtime 从已装的那份核）。钩子载荷里没有界面字段。只认这一个值：认不出的一律按终端，什么都不少。
+ */
+export const entrypoint = () => process.env.CLAUDE_CODE_ENTRYPOINT || null;
+export const isDesktop = () => entrypoint() === 'claude-desktop';
 
 /** Where state lives. Overridable so tests never touch the real directory. */
 export function stateDir() {

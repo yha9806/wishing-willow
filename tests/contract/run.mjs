@@ -87,6 +87,9 @@ for (const { event, h } of entries) {
   }
 }
 
+// 这套测的是终端会话：从桌面端会话里跑测试时，环境里带着 CLAUDE_CODE_ENTRYPOINT=claude-desktop，
+// 钩子会只留开头四行（_willow.mjs isDesktop）。钉回终端；桌面端另由 tests/desktop 测。
+process.env.CLAUDE_CODE_ENTRYPOINT = 'cli';
 // ── 2. 真正的证据：照 command 写的那样执行一次 ──────────────────
 // 用 shell 执行，和 Claude Code 一样——引号、路径、可执行位都在这一步暴露。
 function runAsWritten(command, stdin, stateDir) {

@@ -10,7 +10,7 @@
 // （spec「稿件待做挂上对话清单」D4）。只读，不管开关；--inbox 换一个留言目录（写作循环那边的改动还没装上时，用它生成的留言）。
 
 import { readFileSync } from 'node:fs';
-import { readState, writeState } from './_willow.mjs';
+import { readState, writeState, isDesktop } from './_willow.mjs';
 import { parseOps, applyOps, readList, appendSnapshot, inlineLine, hookupCheck } from './_list.mjs';
 import { hookupNotes } from './_inbox.mjs';
 import { sessionLang, pick } from './_lang.mjs';
@@ -55,6 +55,14 @@ if (!preview && !lines.length) fail(T('没有要记的行', 'no lines to record'
 const prev = readState(sessionId);
 if (!prev) fail(T(`没有这个会话：${sessionId}`, `no such session: ${sessionId}`));
 lang = sessionLang(prev);
+
+// 桌面端不记清单（_willow.mjs isDesktop）：长对话里，改动以前注入的写法还留在上下文里，模型可能照旧来跑。
+// 不写，退出码 0（不是出错，别重试），告诉它清单交给桌面端了。作者在面板里点的（--by author）由 app 调，照写。
+if (isDesktop() && by !== 'author' && !preview) {
+  process.stdout.write(T('桌面端不记许愿柳清单（作者 11-28 定）：这几行没记。清单和下一步用桌面端自己的任务清单，以后也不用再跑这条命令。\n',
+    'The desktop app keeps no Wishing-Willow list (the author\'s call, 11-28): nothing recorded. Use the desktop app\'s own task list and next step; no need to run this command again.\n'));
+  process.exit(0);
+}
 
 if (preview) {
   const ms = hookupNotes(sessionId, { dir: inboxDir ?? undefined, anySwitch: true });

@@ -129,7 +129,10 @@ enum ActivityExport {
         // 整场对话的长清单（ops-private spec 2026-09-24 对话层 V1–V6，lintel 分镜 ⑦④ ⑦⑦ ⑦⑨）：字这边写好，lintel 只排版。
         // 主动弹出只放变化（spec V3，分镜 ⑦⑤）：这一轮的清单快照里有该弹的变化，就发 list 事件，弹卡只列这几项。
         // 理解写出时照旧弹「要求 / 理解」（一轮开头）；清单变化在一轮结束时才记下，两者不在同一时刻。
-        if case .snapshot(let last) = ConversationList.read(sessionId: s.id, directory: store.directory),
+        // 桌面端的对话不带清单（插件 _willow.mjs isDesktop，作者 2026-11-28）：新钩子在那里不写清单，
+        // 改动以前记下的那份还在文件里，照读就是一份不再更新的旧清单一直挂着。弹卡、chain、「等你 N」、计划卡进度都不出。
+        let listOn = !s.record.isDesktop
+        if listOn, case .snapshot(let last) = ConversationList.read(sessionId: s.id, directory: store.directory),
            let turn = s.record.turnId, last.turnId == turn {
             let hits = ConversationList.triggers(previous: ConversationList.previous(sessionId: s.id, directory: store.directory), last: last)
             if !hits.isEmpty {
@@ -142,7 +145,7 @@ enum ActivityExport {
                 a["events"] = ev
             }
         }
-        if let c = chain(s, store) {
+        if listOn, let c = chain(s, store) {
             a["chain"] = c
             // 「等你 N」常驻（spec V2）：看过就缩回的标签，看过之后换成它；本来没有标签的，直接就是它。
             // N 只数新的（最近 freshTurns 轮提出或动过）：09-24 刘海上一直是「等你 26」，大半是早上提的、没人再问过，

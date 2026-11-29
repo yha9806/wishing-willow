@@ -29,6 +29,7 @@
     "endedAt",
     "origin",
     "lang",
+    "entrypoint",
     "turnEndedAt",
     "transcriptPath",
     "midTurn",

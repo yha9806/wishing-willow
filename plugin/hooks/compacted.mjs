@@ -8,7 +8,7 @@
 // 压缩后能不能交话给模型：Claude Code 2.1.280 的 SessionStart 匹配值有 compact，「Exit code 0 - stdout shown to Claude」，
 // 输出里认 hookSpecificOutput.additionalContext。
 
-import { readStdin, parseInput, readState, writeState, quietExit } from './_willow.mjs';
+import { readStdin, parseInput, readState, writeState, quietExit, isDesktop } from './_willow.mjs';
 import { listBlock, listRules, commandRule } from './_list.mjs';
 import { selfLine } from './_links.mjs';
 import { cardRule } from './_card.mjs';
@@ -21,12 +21,19 @@ const HEAD_EN = '[Wishing-Willow · After compaction] The context was just compa
   + 'may be gone. Here they are again. Anything already finished or changed this turn, add at the end of your reply as described below.';
 
 try {
+  if (process.env.WILLOW_SKIP === '1') quietExit();  // 中继进程不记，见 capture.mjs
   const input = parseInput(readStdin());
   if (!input || input.source !== 'compact') quietExit();
   const sessionId = input.session_id;
   if (typeof sessionId !== 'string') quietExit();
 
   const prev = readState(sessionId);
+  // 桌面端只留开头四行（_willow.mjs isDesktop）：没有清单和写法要重交，什么都不注入。
+  // 待触发条目、留言照旧：清掉「说过了」，下一轮开头重说。
+  if (isDesktop()) {
+    if (prev) writeState(sessionId, { ...prev, shown: null, inboxSaid: null });
+    process.exit(0);
+  }
   const lang = sessionLang(prev);
   // 续接后第一轮就被压缩、清单还没接上：先补查，重交的就是接上的那份，并说继承自哪里（_inherit.mjs）。
   let listInherit = prev?.listInherit ?? null;

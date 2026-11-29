@@ -46,11 +46,15 @@ struct WillowRecord: Sendable, Equatable {
     /// 记录里有没有 `turnEndedAt` 这个键。旧记录没有，没法区分「在回答」和「答完了」。
     var hasTurnEndMarker: Bool
     var endedAt: Date?
+    /// 这场对话跑在哪个界面（插件记的 CLAUDE_CODE_ENTRYPOINT：claude-desktop / cli / sdk-cli …）。旧记录没有这个键。
+    var entrypoint: String? = nil
+    /// Claude Code 桌面 app 的 Code 页。许愿柳在那里只留开头四行，清单交给桌面端（作者 2026-11-28）。
+    var isDesktop: Bool { entrypoint == "claude-desktop" }
 }
 
 extension WillowRecord: Decodable {
     private enum CodingKeys: String, CodingKey {
-        case schema, sessionId, pid, cwd, turnId, transcriptPath, transcriptOffset, turnIndex, updatedAt, prompt, promptField, reminded, origin, decode, tag, turnEndedAt, endedAt, midTurn
+        case schema, sessionId, pid, cwd, turnId, transcriptPath, transcriptOffset, turnIndex, updatedAt, prompt, promptField, reminded, origin, decode, tag, turnEndedAt, endedAt, midTurn, entrypoint
     }
 
     init(from decoder: any Decoder) throws {
@@ -69,6 +73,7 @@ extension WillowRecord: Decodable {
         decode = try c.decodeIfPresent(String.self, forKey: .decode)
         tag = try c.decodeIfPresent(String.self, forKey: .tag)
         midTurn = try c.decodeIfPresent(Bool.self, forKey: .midTurn)
+        entrypoint = try c.decodeIfPresent(String.self, forKey: .entrypoint)
 
         // `decodeIfPresent` returns nil for both "key missing" and "key is null",
         // and those two mean different things here — so ask the container directly.
