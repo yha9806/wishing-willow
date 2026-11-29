@@ -58,12 +58,12 @@ struct NativePlan: Sendable {
 
     mutating func ingest(_ row: [String: Any]) {
         guard (row["isSidechain"] as? Bool) != true else { return }
-        if let u = row["uuid"] as? String, !seenRows.insert(u).inserted { return }
+        if let u = row["uuid"] as? String, !seenRows.insert(Self.own(u)).inserted { return }
         let blocks = (row["message"] as? [String: Any])?["content"] as? [[String: Any]]
         switch row["type"] as? String {
         case "assistant":
             for b in blocks ?? [] where (b["type"] as? String) == "tool_use" {
-                guard let id = b["id"] as? String else { continue }
+                guard let id = (b["id"] as? String).map(Self.own) else { continue }
                 let input = b["input"] as? [String: Any] ?? [:]
                 switch b["name"] as? String {
                 case "mcp__ccd_turn__update_plan": calls += 1; waiting[id] = (calls, Self.op(input))
@@ -120,7 +120,7 @@ struct NativePlan: Sendable {
     private static func op(_ input: [String: Any]) -> Op {
         if let items = input["items"] as? [[String: Any]] {
             return .items(items.map { x in
-                Step(text: (x["content"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines),
+                Step(text: own((x["content"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)),
                      status: Status(rawValue: x["status"] as? String ?? "") ?? .pending)
             })
         }
@@ -135,10 +135,13 @@ struct NativePlan: Sendable {
         guard let q = (input["ask"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !q.isEmpty else { return nil }
         let options = (input["actions"] as? [[String: Any]] ?? []).compactMap { a -> String? in
             let t = ((a["label"] as? String) ?? (a["action"] as? String))?.trimmingCharacters(in: .whitespaces)
-            return t?.isEmpty == false ? t : nil
+            return t?.isEmpty == false ? t.map(own) : nil
         }
-        return Ask(text: q, options: options)
+        return Ask(text: own(q), options: options)
     }
+
+    /// 存下来的字符串复制成 Swift 自己的一份：从解析结果桥接来的是 CFString 的包装，复制以后池子排空时那些对象才放得掉。
+    private static func own(_ s: String) -> String { String(decoding: Array(s.utf8), as: UTF8.self) }
 
     /// 工具收下了：回话以 Plan shown / Plan updated 开头。拒收的回话是一句用法说明或参数错误。
     private static func accepted(_ content: Any?) -> Bool {
@@ -162,7 +165,9 @@ final class PlanFollower {
     }
 
     private var cursors: [String: Cursor] = [:]
-    static let chunkCap = 4 << 20
+    private let chunkCap: Int
+
+    init(chunkCap: Int = 4 << 20) { self.chunkCap = chunkCap }
     private static let turnTool = Data("mcp__ccd_turn__".utf8)
     private static let userRow = Data("\"type\":\"user\"".utf8)
     private static let toolResult = Data("\"tool_result\"".utf8)
@@ -174,22 +179,35 @@ final class PlanFollower {
         if size < c.readTo { c = Cursor() }                       // 变短了 = 被重写过，从头再来
         if size > c.readTo, let h = FileHandle(forReadingAtPath: path) {
             defer { try? h.close() }
-            try? h.seek(toOffset: UInt64(c.readTo))
-            let data = (try? h.read(upToCount: min(size - c.readTo, Self.chunkCap))) ?? Data()
-            c.readTo += data.count
-            let buf = c.remainder + data
-            var start = buf.startIndex
-            while let nl = buf[start...].firstIndex(of: 0x0A) {
-                let line = buf[start..<nl]
-                if Self.wanted(line, c.plan), let obj = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any] {
-                    c.plan.ingest(obj)
-                }
-                start = buf.index(after: nl)
-            }
-            c.remainder = Data(buf[start...])
+            let cap = chunkCap
+            autoreleasepool { Self.advance(&c, h, size: size, cap: cap) }
         }
         cursors[path] = c
-        return c.plan
+        // 还没追到末尾就不给：刚启动时从头追一份十几 MB 的记录要读好几次，中途的清单是这场会话早先的旧清单
+        // （2026-11-29 实见：重启后头几秒刘海上挂着两小时前的步骤）。
+        return c.readTo >= size ? c.plan : nil
+    }
+
+    /// 读一段、解析相关的行。包在 autoreleasepool 里调：读出的 NSData 和 JSON 解析出的对象是自动释放的，
+    /// 这个 app 只靠定时器跑、很少有事件，池子排空得很少（2026-11-29 实测：不包时刚启动三分钟常驻 250 MB、
+    /// 堆里 364 个 NSData 共 185 MB，改前 78 MB）。
+    private static func advance(_ c: inout Cursor, _ h: FileHandle, size: Int, cap: Int) {
+        try? h.seek(toOffset: UInt64(c.readTo))
+        let data = (try? h.read(upToCount: min(size - c.readTo, cap))) ?? Data()
+        c.readTo += data.count
+        let buf = c.remainder + data
+        var start = buf.startIndex
+        while let nl = buf[start...].firstIndex(of: 0x0A) {
+            let line = buf[start..<nl]
+            // 每行复制成一小块再解析：解析结果不连着整块读缓冲。
+            if wanted(line, c.plan),
+               let obj = try? JSONSerialization.jsonObject(with: buf.subdata(in: start..<nl)) as? [String: Any] {
+                c.plan.ingest(obj)
+            }
+            start = buf.index(after: nl)
+        }
+        // 剩下的半行显式复制出来，不留着整块读缓冲的切片。
+        c.remainder = buf.subdata(in: start..<buf.endIndex)
     }
 
     private static func wanted(_ line: Data.SubSequence, _ p: NativePlan) -> Bool {

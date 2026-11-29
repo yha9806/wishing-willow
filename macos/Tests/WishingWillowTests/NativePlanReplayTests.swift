@@ -167,6 +167,26 @@ struct NativePlanReplayTests {
         #expect(p.shown?.map(\.status) == [.completed, .completed, .inProgress])
     }
 
+    @Test("跟读器：没追到末尾不给清单，免得刚启动时挂出早先的旧清单")
+    func noStalePlanWhileCatchingUp() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("willow-plan-\(UUID().uuidString).jsonl").path
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let r = Rows()
+        func line(_ o: [String: Any]) -> String { String(data: try! JSONSerialization.data(withJSONObject: o), encoding: .utf8)! + "\n" }
+        var text = line(r.call("update_plan", ["items": [["content": "旧", "status": "in_progress"]], "scope": "first_task"]))
+            + line(r.result("Plan shown (1 steps)."))
+        for _ in 0..<20 { text += line(r.row("user", "填充的一句话，让文件比一次能读的多")) }
+        text += line(r.call("update_plan", ["items": [["content": "新", "status": "in_progress"]], "scope": "continuation"]))
+            + line(r.result("Plan shown (1 steps)."))
+        try text.write(toFile: path, atomically: false, encoding: .utf8)
+        let f = PlanFollower(chunkCap: 256)
+        var seen: [String] = []
+        for _ in 0..<200 {
+            if let p = f.plan(path: path) { seen.append(p.steps?.first?.text ?? "nil"); break }
+        }
+        #expect(seen == ["新"], "追到末尾之前不该给出清单：\(seen)")
+    }
+
     @Test("跟读器：半行等读到换行；只读新增；文件变短从头读；压缩副本不重放")
     func follower() throws {
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("willow-plan-\(UUID().uuidString).jsonl").path
