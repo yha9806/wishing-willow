@@ -127,6 +127,15 @@ final class WillowStore {
     /// 实时进度有实质变化（声明到了、多了一步、开始落盘）时回调——展开态据此重算高度。
     var onLiveChange: (() -> Void)?
 
+    private let planFollower = PlanFollower()
+
+    /// 桌面端开着的会话：Claude 自带的步骤表和下一步框（NativePlan）。只读聊天记录的新增部分；
+    /// 终端会话（清单是许愿柳自己的）和关掉的会话不读（全局〈十五〉：关了的几百份记录不去碰）。
+    func nativePlan(for s: SessionState) -> NativePlan? {
+        guard s.record.isDesktop, s.isOpen, let path = s.record.transcriptPath else { return nil }
+        return planFollower.plan(path: path)
+    }
+
     func progress(for s: SessionState) -> TurnProgress? {
         guard s.declaration == .inProgress || s.declaration == .interrupted, let k = liveKey(s) else { return nil }
         return liveProgress[k]
@@ -259,6 +268,7 @@ final class WillowStore {
             onDeclarationArrived?(s)
         }
         primed = true
+        planFollower.forget(keeping: Set(sessions.filter { $0.record.isDesktop && $0.isOpen }.compactMap(\.record.transcriptPath)))
         onReload?()
     }
 

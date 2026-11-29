@@ -1,0 +1,1075 @@
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"first_task"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","completed"],"scope":"first_task"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: every step is done."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 5 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 5 of 5 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","completed"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","in_progress","pending","pending"]}}
+{"s":1,"result":"rejected"}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["completed","completed","completed","in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["completed","completed","completed","completed","in_progress","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"items":["completed","completed","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["completed","completed","completed","completed"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"plan":{"items":["completed","completed","completed"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["completed","in_progress","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"plan":{"done":[1,2],"start":3}}
+{"s":1,"result":"Plan updated: step 3 of 5 is in progress."}
+{"s":1,"user":1}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 5 of 5 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","in_progress","pending","pending","pending"]}}
+{"s":1,"result":"rejected"}
+{"s":1,"plan":{"items":["completed","completed","completed","in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (7 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"items":["completed","completed","in_progress"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","completed","completed"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","completed","in_progress"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","completed","completed"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"items":["completed","completed","in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending","pending","pending"]}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 5 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 5 of 5 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending","pending"]}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"done":[2],"start":4}}
+{"s":1,"result":"Plan updated: steps 1, 4 of 4 are in progress; keep one and send {\"done\": [n]} for any you finished."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending","pending","pending"]}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending","pending"]}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending","pending"]}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"user":1}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending","pending","pending","pending"]}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 6 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 6 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 5 of 6 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 6 of 6 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending","pending"]}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"scope":"continuation","items":["in_progress","pending","pending"]}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["completed","completed","completed","completed"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"done":[1,2],"start":3}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"plan":{"done":[4]}}
+{"s":1,"result":"Plan updated: every step is done."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (2 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 2 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (2 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 2 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"plan":{"items":["in_progress","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (2 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 2 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"items":["completed","completed","in_progress","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 6 is in progress."}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["completed","in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 6 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["completed","completed","in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"plan":{"items":["completed","completed","in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (7 steps)."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["completed","completed","completed","completed","in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (8 steps)."}
+{"s":1,"plan":{"items":["completed","completed","completed","completed","completed","in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (10 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 7 of 10 is in progress."}
+{"s":1,"user":1}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 8 of 10 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 9 of 10 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (7 steps)."}
+{"s":1,"plan":{"done":[2,3],"start":6}}
+{"s":1,"result":"Plan updated: steps 1, 6 of 7 are in progress; keep one and send {\"done\": [n]} for any you finished."}
+{"s":1,"plan":{"done":[1]}}
+{"s":1,"result":"Plan updated: step 6 of 7 is in progress."}
+{"s":1,"plan":{"done":[5,6],"start":4}}
+{"s":1,"result":"Plan updated: step 4 of 7 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 7 of 7 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"plan":{"done":[1,2,3,4,5],"start":6}}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"result":"Plan updated: step 6 of 6 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"done":[1,2],"start":3}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (6 steps)."}
+{"s":1,"user":1}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 6 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 6 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":1,"plan":{"done":[4,5,6]}}
+{"s":1,"result":"Plan updated: every step is done."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"done":[1,2],"start":3}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":1,"plan":{"advance":true}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["completed","completed","in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (5 steps)."}
+{"s":1,"plan":{"done":[3,4],"start":5}}
+{"s":1,"result":"Plan updated: step 5 of 5 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"done":[1,2],"start":3}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"done":[1,2],"start":3}}
+{"s":1,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":1,"plan":{"done":[3],"start":4}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (4 steps)."}
+{"s":1,"plan":{"done":[1,2,3],"start":4}}
+{"s":1,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":1,"wrap":{"ask":true,"actions":2}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (3 steps)."}
+{"s":1,"plan":{"done":[1,2],"start":3}}
+{"s":1,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":1,"plan":{"items":["in_progress","pending"],"scope":"continuation"}}
+{"s":1,"result":"Plan shown (2 steps)."}
+{"s":1,"wrap":{"ask":false,"actions":0}}
+{"s":1,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"plan":{"done":[1,2,3,4]}}
+{"s":2,"result":"Plan updated: every step is done."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"plan":{"done":[1,2,3],"start":4}}
+{"s":2,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 6 is in progress."}
+{"s":2,"plan":{"done":[2,3],"start":4}}
+{"s":2,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":2,"plan":{"done":[4]}}
+{"s":2,"result":"Plan updated: no step is in progress (4 of 6 done); {\"start\": n} starts one."}
+{"s":2,"plan":{"start":5}}
+{"s":2,"result":"Plan updated: step 5 of 6 is in progress."}
+{"s":2,"plan":{"items":["completed","completed","completed","completed","in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (7 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"plan":{"done":[1,2],"start":3}}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"plan":{"done":[1,2],"start":3}}
+{"s":2,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 3 of 5 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":2,"plan":{"items":["completed","completed","completed","completed","in_progress","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"plan":{"done":[1,2,3],"start":4}}
+{"s":2,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":2,"user":1}
+{"s":2,"plan":{"done":[4,5],"start":6}}
+{"s":2,"result":"Plan updated: step 6 of 6 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"plan":{"done":[1,2,3],"start":4}}
+{"s":2,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"plan":{"done":[1,2,3],"start":4}}
+{"s":2,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (7 steps)."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":2,"plan":{"done":[1,2,3],"start":4}}
+{"s":2,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (7 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 3 of 5 is in progress."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 3 of 5 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 5 of 5 is in progress."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (5 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (2 steps)."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 6 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 3 of 6 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (4 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (6 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 6 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 3 of 6 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 5 of 6 is in progress."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 6 of 6 is in progress."}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"wrap":{"ask":false,"actions":0}}
+{"s":2,"user":1}
+{"s":2,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":2,"result":"Plan shown (3 steps)."}
+{"s":2,"plan":{"advance":true}}
+{"s":2,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":2,"wrap":{"ask":true,"actions":2}}
+{"s":3,"plan":{"items":["in_progress","pending","pending","pending","pending","pending","pending"],"scope":"first_task"}}
+{"s":3,"result":"Plan shown (7 steps)."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 2 of 7 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 3 of 7 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 4 of 7 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 5 of 7 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 6 of 7 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 7 of 7 is in progress."}
+{"s":3,"wrap":{"ask":true,"actions":2}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (4 steps)."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":3,"wrap":{"ask":true,"actions":2}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (3 steps)."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":3,"wrap":{"ask":false,"actions":0}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (2 steps)."}
+{"s":3,"wrap":{"ask":true,"actions":2}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending","pending","pending","pending","pending","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (12 steps)."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 2 of 12 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 3 of 12 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 4 of 12 is in progress."}
+{"s":3,"plan":{"done":[5,6],"start":7}}
+{"s":3,"result":"Plan updated: steps 4, 7 of 12 are in progress; keep one and send {\"done\": [n]} for any you finished."}
+{"s":3,"plan":{"done":[4]}}
+{"s":3,"result":"Plan updated: step 7 of 12 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 8 of 12 is in progress."}
+{"s":3,"user":1}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 9 of 12 is in progress."}
+{"s":3,"plan":{}}
+{"s":3,"result":"rejected"}
+{"s":3,"plan":{"items":["completed","completed","completed","completed","completed","completed","completed","in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (11 steps)."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 9 of 11 is in progress."}
+{"s":3,"user":1}
+{"s":3,"plan":{"done":[9,10],"start":11}}
+{"s":3,"result":"Plan updated: step 11 of 11 is in progress."}
+{"s":3,"wrap":{"ask":false,"actions":0}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (4 steps)."}
+{"s":3,"plan":{"done":[1,2],"start":3}}
+{"s":3,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":3,"wrap":{"ask":true,"actions":2}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (3 steps)."}
+{"s":3,"plan":{"done":[1,2],"start":3}}
+{"s":3,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":3,"wrap":{"ask":false,"actions":0}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (3 steps)."}
+{"s":3,"wrap":{"ask":true,"actions":2}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (3 steps)."}
+{"s":3,"plan":{"done":[1,2],"start":3}}
+{"s":3,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":3,"wrap":{"ask":true,"actions":2}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (4 steps)."}
+{"s":3,"user":1}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":3,"plan":{"items":["completed","in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (5 steps)."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 3 of 5 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":3,"wrap":{"ask":true,"actions":2}}
+{"s":3,"user":1}
+{"s":3,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":3,"result":"Plan shown (4 steps)."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 2 of 4 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 3 of 4 is in progress."}
+{"s":3,"plan":{"advance":true}}
+{"s":3,"result":"Plan updated: step 4 of 4 is in progress."}
+{"s":3,"wrap":{"ask":false,"actions":0}}
+{"s":3,"wrap":{"ask":false,"actions":0}}
+{"s":4,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"first_task"}}
+{"s":4,"result":"Plan shown (5 steps)."}
+{"s":4,"plan":{"advance":true}}
+{"s":4,"result":"Plan updated: step 2 of 5 is in progress."}
+{"s":4,"wrap":{"ask":true,"actions":1}}
+{"s":4,"user":1}
+{"s":4,"plan":{"items":["completed","completed","completed","completed","in_progress","pending"],"scope":"continuation"}}
+{"s":4,"result":"Plan shown (6 steps)."}
+{"s":4,"wrap":{"ask":true,"actions":2}}
+{"s":4,"user":1}
+{"s":4,"plan":{"advance":false,"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":4,"result":"Plan shown (4 steps)."}
+{"s":4,"wrap":{"ask":false,"actions":0}}
+{"s":4,"user":1}
+{"s":4,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":4,"result":"Plan shown (3 steps)."}
+{"s":4,"plan":{"advance":true}}
+{"s":4,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":4,"wrap":{"ask":true,"actions":2}}
+{"s":4,"user":1}
+{"s":4,"plan":{"items":["in_progress","pending","pending","pending"],"scope":"continuation"}}
+{"s":4,"result":"Plan shown (4 steps)."}
+{"s":4,"wrap":{"ask":true,"actions":2}}
+{"s":4,"user":1}
+{"s":4,"wrap":{"ask":true,"actions":2}}
+{"s":4,"user":1}
+{"s":4,"wrap":{"ask":false,"actions":0}}
+{"s":4,"user":1}
+{"s":4,"plan":{"items":["in_progress","pending","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":4,"result":"Plan shown (6 steps)."}
+{"s":4,"plan":{"done":[1,2],"start":3}}
+{"s":4,"result":"Plan updated: step 3 of 6 is in progress."}
+{"s":4,"plan":{"advance":true}}
+{"s":4,"result":"Plan updated: step 4 of 6 is in progress."}
+{"s":4,"plan":{"done":[4,5],"start":6}}
+{"s":4,"result":"Plan updated: step 6 of 6 is in progress."}
+{"s":4,"wrap":{"ask":true,"actions":2}}
+{"s":4,"user":1}
+{"s":4,"plan":{"items":["in_progress","pending","pending"],"scope":"continuation"}}
+{"s":4,"result":"Plan shown (3 steps)."}
+{"s":4,"plan":{"advance":true}}
+{"s":4,"result":"Plan updated: step 2 of 3 is in progress."}
+{"s":4,"plan":{"advance":true}}
+{"s":4,"result":"Plan updated: step 3 of 3 is in progress."}
+{"s":4,"wrap":{"ask":true,"actions":2}}
+{"s":4,"user":1}
+{"s":4,"plan":{"items":["in_progress","pending","pending","pending","pending"],"scope":"continuation"}}
+{"s":4,"result":"Plan shown (5 steps)."}
+{"s":4,"plan":{"done":[1,2,3],"start":4}}
+{"s":4,"result":"Plan updated: step 4 of 5 is in progress."}
+{"s":4,"wrap":{"ask":true,"actions":2}}

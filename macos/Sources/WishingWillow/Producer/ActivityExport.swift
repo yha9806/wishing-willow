@@ -131,6 +131,7 @@ enum ActivityExport {
         // 理解写出时照旧弹「要求 / 理解」（一轮开头）；清单变化在一轮结束时才记下，两者不在同一时刻。
         // 桌面端的对话不带清单（插件 _willow.mjs isDesktop，作者 2026-11-28）：新钩子在那里不写清单，
         // 改动以前记下的那份还在文件里，照读就是一份不再更新的旧清单一直挂着。弹卡、chain、「等你 N」、计划卡进度都不出。
+        // 桌面端的 chain 改由 Claude 自带的步骤表来（下面 nativeChain，2026-11-29）。
         let listOn = !s.record.isDesktop
         if listOn, case .snapshot(let last) = ConversationList.read(sessionId: s.id, directory: store.directory),
            let turn = s.record.turnId, last.turnId == turn {
@@ -157,18 +158,57 @@ enum ActivityExport {
                 card = cardProgress(snap.items)
             }
             // 有计划卡在跑时，标签是卡的进度（轻计划 D5）：一眼看出第几步、在等什么；它比「等你 N」具体。
-            let standing: [String: Any]? = card.map { ["text": $0, "tone": "white"] }
-                ?? (n > 0 ? ["text": L("等你", "Waiting"), "tone": "white", "count": n] : nil)
-            if let standing {
-                if a["label"] is NSNull {
-                    a["label"] = standing
-                    a["labelUntilSeen"] = false
-                } else if a["labelUntilSeen"] as? Bool == true {
-                    a["labelSeen"] = standing
-                }
-            }
+            stand(&a, card.map { ["text": $0, "tone": "white"] }
+                ?? (n > 0 ? ["text": L("等你", "Waiting"), "tone": "white", "count": n] : nil))
+        }
+        // 桌面端：刘海显示 Claude 自带的步骤表，下一步框里的问题进「等你」（作者 2026-11-29「就这么做」，NativePlan）。
+        if !listOn, let plan = store.nativePlan(for: s), let c = nativeChain(plan) {
+            a["chain"] = c
+            stand(&a, nativeStanding(plan))
         }
         return a
+    }
+
+    /// 常驻标签（spec V2）：看过就缩回的标签，看过之后换成它；本来没有标签的，直接就是它。
+    private static func stand(_ a: inout [String: Any], _ standing: [String: Any]?) {
+        guard let standing else { return }
+        if a["label"] is NSNull {
+            a["label"] = standing
+            a["labelUntilSeen"] = false
+        } else if a["labelUntilSeen"] as? Bool == true {
+            a["labelSeen"] = standing
+        }
+    }
+
+    /// Claude 自带的步骤表 → lintel 的 `chain`。步骤编号 P1…，下一步框的问题是 Q。不给复选框：
+    /// 那是 Claude 自己的清单，许愿柳不往回写。起点不知道（只见过 advance）的不导出。
+    static func nativeChain(_ p: NativePlan) -> [String: Any]? {
+        guard let shown = p.shown else { return nil }
+        var items: [[String: Any]] = shown.prefix(lintelListLimit - 1).enumerated().map { i, x in
+            let state = switch x.status {
+            case .completed: "done"
+            case .inProgress: "doing"
+            case .pending: "later"
+            }
+            return ["id": "P\(i + 1)", "text": x.text, "state": state]
+        }
+        if let q = p.ask {
+            var item: [String: Any] = ["id": "Q", "text": q.text, "state": "you"]
+            if !q.options.isEmpty { item["note"] = short(L("回：", "Reply: ") + q.options.joined(separator: " / ")) }
+            items.append(item)
+        }
+        guard !items.isEmpty else { return nil }
+        let labels: [String: String] = ["doing": L("在做", "Doing"), "you": L("等你", "Waiting on you"),
+                                        "other": L("等别的", "Waiting on other"), "later": L("待做", "To do"), "done": L("做完", "Done")]
+        return ["items": items, "problems": [String](), "labels": labels]
+    }
+
+    /// 桌面会话的常驻标签：有问题在等你写「等你」；有一步在做写「2/5 · 在做」；都没有不写。
+    static func nativeStanding(_ p: NativePlan) -> [String: Any]? {
+        if p.ask != nil { return ["text": L("等你", "Waiting"), "tone": "white"] }
+        guard let s = p.shown, s.contains(where: { $0.status == .inProgress }) else { return nil }
+        let done = s.filter { $0.status == .completed }.count
+        return ["text": "\(done)/\(s.count) · " + L("在做", "doing"), "tone": "white"]
     }
 
     /// lintel 的清单最多 500 项（LintelCore Validation.Limit.list）。超了整份活动被拒收，菜单栏一直挂着「有拒收」：
