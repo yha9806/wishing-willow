@@ -201,7 +201,13 @@ final class WillowStore {
 
     private static let records = FileCache<WillowRecord?>()
 
-    func reload() {
+    // 来源进程是后台 app，只靠定时器和文件事件跑，几乎没有界面事件，主线程的自动释放池很少排空：
+    // 读文件得到的 NSData、JSON 解析出的对象会一直攒着。2026-11-29 实测（重启后第 3 分钟）：改动前的版本堆里
+    // 留着 335 个 NSData 共 53 MB；给清单跟读单独包上池子以后，它自己那份从 114 MB 降到 4 MB。
+    // 所以每个入口（重载、实时读、导出、收件）各自包一层，干完一次就放掉。
+    func reload() { autoreleasepool { reloadInPool() } }
+
+    private func reloadInPool() {
         let now = Date()
         lastScan = now
         directoryExists = FileManager.default.fileExists(atPath: directory.path)
@@ -311,7 +317,10 @@ final class WillowStore {
     }
 
     /// 读进行中（以及刚被打断）各轮新增的聊天记录。只读不写。
-    func refreshLive() {
+    /// 见 reload()：每次在自己的自动释放池里跑。
+    func refreshLive() { autoreleasepool { refreshLiveInPool() } }
+
+    private func refreshLiveInPool() {
         var next: [String: TurnProgress] = [:]
         var changed = false
         var interruptChanged = false

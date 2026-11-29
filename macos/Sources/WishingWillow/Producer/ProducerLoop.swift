@@ -45,14 +45,21 @@ final class ProducerLoop {
         inboxTimer = i
     }
 
-    private func drainInbox() {
+    private func drainInbox() { autoreleasepool { drainInboxInPool() } }
+
+    private func drainInboxInPool() {
         let log = self.log
         ListInbox.drain(inbox: inbox, stateDir: WillowStore.defaultDirectory) { line in
             if log { FileHandle.standardError.write(Data("\(Self.stamp()) \(line)\n".utf8)) }
         }
     }
 
+    /// 每次导出在自己的自动释放池里跑（见 WillowStore.reload）。
     private func export(reason: String, heartbeat: Bool = false) {
+        autoreleasepool { exportInPool(reason: reason, heartbeat: heartbeat) }
+    }
+
+    private func exportInPool(reason: String, heartbeat: Bool) {
         let all = ActivityExport.activities(store)
         var changed: [String] = []
         for (id, a) in all.sorted(by: { $0.key < $1.key }) {
