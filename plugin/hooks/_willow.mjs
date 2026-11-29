@@ -251,6 +251,15 @@ export function isSystemEnvelope(prompt) {
   return rest.trim() === '';
 }
 
+/** 剥掉信封块（system-reminder 等被塞在人话前面的东西），剩下的是人说的。tools/misreads 用它看作者下一条的开头。 */
+export function stripEnvelopes(prompt) {
+  if (typeof prompt !== 'string') return '';
+  if (!BLOCK) return prompt.trim();
+  let rest = prompt, prev;
+  do { prev = rest; rest = rest.replace(BLOCK, ''); } while (rest !== prev);
+  return rest.trim();
+}
+
 export function shouldBypass(prompt) {
   if (typeof prompt !== 'string') return true;
   const t = prompt.trim();
@@ -340,7 +349,7 @@ const SCAN_LINES = 12;   // the declaration belongs at the top of a message or n
  * there were 9). Returns null unless a decode line is found; a lone tag means
  * nothing on its own.
  */
-function scanMessage(message) {
+export function scanMessage(message) {
   if (typeof message !== 'string' || !message) return null;
   let seen = 0;
   let fence = null;
@@ -802,7 +811,7 @@ function isUserTurn(row) {
 }
 
 /** Assistant text blocks, in order. */
-function assistantTexts(row) {
+export function assistantTexts(row) {
   if (row?.type !== 'assistant' || row.isSidechain === true) return [];
   const c = row.message?.content;
   if (typeof c === 'string') return [c];
