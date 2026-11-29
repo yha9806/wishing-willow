@@ -171,6 +171,22 @@ enum ActivityExport {
         return a
     }
 
+    /// lintel 的清单最多 500 项（LintelCore Validation.Limit.list）。超了整份活动被拒收，菜单栏一直挂着「有拒收」：
+    /// 2026-11-29 实见两场早关了的长对话，清单 830 项、798 项，每天零点重写、照样被拒。
+    static let lintelListLimit = 500
+
+    /// 截到上限以内，原来的先后不变。开着的项全留；放不下的先省最早做完的；开着的本身就超了，留最新的。
+    static func capped(_ items: [[String: Any]]) -> (items: [[String: Any]], dropped: Int) {
+        guard items.count > lintelListLimit else { return (items, 0) }
+        let open = items.indices.filter { items[$0]["state"] as? String != "done" }
+        let done = items.indices.filter { items[$0]["state"] as? String == "done" }
+        var keep = Set(open.suffix(lintelListLimit))
+        let room = lintelListLimit - keep.count
+        if room > 0 { keep.formUnion(done.suffix(room)) }
+        let kept = items.indices.filter { keep.contains($0) }.map { items[$0] }
+        return (kept, items.count - kept.count)
+    }
+
     /// 插件长清单最后一份快照 → lintel 的 `chain`。撤掉的项不出现；注：做完的写证据（没附就写没附），
     /// 其余写依据，没有依据的（预测）不带注。「在做」5 轮以上没动的带上几轮。没有文件不导出；读不出导出一句读不出。
     static func chain(_ s: SessionState, _ store: WillowStore) -> [String: Any]? {
@@ -233,7 +249,14 @@ enum ActivityExport {
                 if state != "done" { out["actions"] = ListInbox.actions(item: x.id, state: state) }
                 return out
             }
-            return ["items": items, "problems": Array(snap.problems.prefix(16)), "labels": labels]
+            let (kept, dropped) = capped(items)
+            var problems = Array(snap.problems.prefix(16))
+            if dropped > 0 {
+                let said = L("清单有 \(items.count) 项，刘海只放得下 \(lintelListLimit) 项：省了 \(dropped) 项，先省最早做完的",
+                             "The list has \(items.count) items and the notch holds \(lintelListLimit): \(dropped) left out, the oldest done ones first")
+                problems = Array(([said] + problems).prefix(16))
+            }
+            return ["items": kept, "problems": problems, "labels": labels]
         }
     }
 
