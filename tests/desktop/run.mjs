@@ -11,6 +11,10 @@
 // claude-desktop and claude keeps a value it is given; an interactive terminal session gets cli, `claude -p` gets sdk-cli.
 // The hook payload carries no such field. tests/runtime checks that the installed claude still reads it this way.
 //
+// The variable can also be inherited: `open x.command` run from a desktop session starts Terminal.app with that session's
+// environment, and every claude started in it afterwards says claude-desktop (2026-12-23). The transcript rows still say cli,
+// so claude-desktop counts only when the transcript doesn't say otherwise.
+//
 // Every scenario runs twice in a fresh state directory: first as a terminal session, the control (the list is injected
 // and written, so this test can see it happen), then as a desktop session.
 
@@ -49,17 +53,20 @@ const ctxOf = (out) => { try { return JSON.parse(out || '{}')?.hookSpecificOutpu
 const readText = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : null);
 const lines = (p) => (readText(p) ?? '').split('\n').filter((l) => l.trim()).length;
 
-/** 一场对话走一遍：开头已有一份清单（改动以前记下的），一轮里回复写了清单变化，模型又跑了一次清单命令，接着压缩、用户只回「.」。 */
-async function scenario(entrypoint) {
+/**
+ * 一场对话走一遍：开头已有一份清单（改动以前记下的），一轮里回复写了清单变化，模型又跑了一次清单命令，接着压缩、用户只回「.」。
+ * entrypoint 是钩子环境里的，written 是 claude 写进聊天记录每一行的；平时两者一样。
+ */
+async function scenario(entrypoint, written = entrypoint) {
   const dir = mkdtempSync(join(tmpdir(), 'willow-desktop-'));
   const tr = join(dir, 'transcript.jsonl');
   const listP = join(dir, `${SID}.list.jsonl`);
   const shadowP = join(dir, `${SID}.shadow.jsonl`);
   const base = { session_id: SID, transcript_path: tr, cwd: tmpdir(), permission_mode: 'default' };
   const now = (s = 0) => new Date(Date.now() + s * 1000).toISOString();
-  const row = (type, uuid, at, content) => JSON.stringify({ type, uuid, isSidechain: false, timestamp: at, message: { role: type, content } }) + '\n';
+  const row = (type, uuid, at, content) => JSON.stringify({ type, uuid, isSidechain: false, entrypoint: written, timestamp: at, message: { role: type, content } }) + '\n';
 
-  writeFileSync(tr, row('user', 'd-u0', now(-600), '更早的一轮'));
+  writeFileSync(tr, row('user', 'd-u0', now(-600), '更早的一轮，贴过一行记录："entrypoint":"cli","type":"user"'));
   // 改动以前就有的清单：一项在做，带一条已满足的判据（文件在）。终端一轮结束会起核查进程，写下 <会话>.checks。
   const met = join(dir, 'met.txt');
   writeFileSync(met, 'x');
@@ -130,6 +137,32 @@ check('桌面端：不续接前身的清单（listInherit 不动）', d.state &&
 check('桌面端：压缩后不重交清单，什么都不注入', d.compacted.status === 0 && d.compacted.stdout === '', `退出码 ${d.compacted.status}，输出：${d.compacted.stdout.slice(0, 80)}`);
 check('桌面端：只回「.」不当成回了建议', !d.accept.ctx.includes('只回了'), d.accept.ctx.slice(0, 120));
 check('对照·终端：状态里记下界面', t.state?.entrypoint === 'cli', `entrypoint=${JSON.stringify(t.state?.entrypoint)}`);
+
+// ── 从桌面端会话里打开的终端：环境变量是继承来的 claude-desktop，聊天记录里写的是 cli。要和终端会话完全一样。 ──
+const i = await scenario('claude-desktop', 'cli');
+check('继承了桌面端环境的终端：状态里记成 cli', i.state?.entrypoint === 'cli', `entrypoint=${JSON.stringify(i.state?.entrypoint)}`);
+check('继承了桌面端环境的终端：开头注入和终端会话一样', ['清单变化', 'listctl', '会话号', '计划卡', '合成事项甲'].every((s) => i.capture.ctx.includes(s)), i.capture.ctx.slice(0, 200));
+check('继承了桌面端环境的终端：清单命令照记', i.listChanged, `清单没变（listctl：${i.listctl.stdout.slice(0, 80)}）`);
+check('继承了桌面端环境的终端：一轮结束照做清单那一套', i.shadowLines === 1 && i.checks && typeof i.state?.nextProblem === 'string', JSON.stringify({ shadow: i.shadowLines, checks: i.checks, nextProblem: i.state?.nextProblem }));
+check('继承了桌面端环境的终端：压缩后重交清单', i.compacted.ctx.includes('清单'), `压缩后输出：${i.compacted.stdout.slice(0, 80)}`);
+
+// 新会话的第一轮，聊天记录可能还没建出来：先信环境变量，一轮结束时按记录改过来（app 读的是状态里的这个字段）。
+{
+  const dir = mkdtempSync(join(tmpdir(), 'willow-desktop-'));
+  const tr = join(dir, 'transcript.jsonl');
+  const base = { session_id: SID, transcript_path: tr, cwd: tmpdir(), permission_mode: 'default', prompt_id: 'f1' };
+  const stateOf = () => JSON.parse(readText(join(dir, `${SID}.json`)) ?? 'null')?.entrypoint;
+  run(dir, 'capture.mjs', { entrypoint: 'claude-desktop', stdin: { ...base, hook_event_name: 'UserPromptSubmit', prompt: '新会话的第一句合成的话' } });
+  const first = stateOf();
+  writeFileSync(tr, JSON.stringify({ type: 'user', uuid: 'f-u1', promptId: 'f1', entrypoint: 'cli', timestamp: new Date().toISOString(), message: { role: 'user', content: '新会话的第一句合成的话' } }) + '\n');
+  run(dir, 'extract.mjs', { entrypoint: 'claude-desktop', stdin: { ...base, hook_event_name: 'Stop', stop_hook_active: false } });
+  check('第一轮还没有聊天记录：先按环境变量，一轮结束按记录改成 cli', first === 'claude-desktop' && stateOf() === 'cli', `开头 ${first}，结束 ${stateOf()}`);
+  // 反过来，桌面端的对话拿到终端里接着跑：环境是 cli，旧行写着 claude-desktop，按环境走。
+  writeFileSync(tr, JSON.stringify({ type: 'user', uuid: 'f-u1', entrypoint: 'claude-desktop', message: { role: 'user', content: 'x' } }) + '\n');
+  run(dir, 'capture.mjs', { entrypoint: 'cli', stdin: { ...base, prompt_id: 'f2', hook_event_name: 'UserPromptSubmit', prompt: '拿到终端里接着跑的合成的话' } });
+  check('桌面端的对话在终端里接着跑：按终端', stateOf() === 'cli', `entrypoint=${stateOf()}`);
+  rmSync(dir, { recursive: true, force: true });
+}
 
 // 作者在 lintel 面板里点的（app 调 listctl --by author，app 的环境里没有 CLAUDE_CODE_ENTRYPOINT）不受影响：那是作者本人的操作。
 {

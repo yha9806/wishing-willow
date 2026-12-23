@@ -30,7 +30,7 @@ try {
   const prev = readState(sessionId);
   // 桌面端只留开头四行（_willow.mjs isDesktop）：没有清单和写法要重交，什么都不注入。
   // 待触发条目、留言照旧：清掉「说过了」，下一轮开头重说。
-  if (isDesktop()) {
+  if (isDesktop(input.transcript_path ?? prev?.transcriptPath)) {
     if (prev) writeState(sessionId, { ...prev, shown: null, inboxSaid: null });
     process.exit(0);
   }

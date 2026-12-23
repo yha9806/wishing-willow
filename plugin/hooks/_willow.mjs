@@ -18,9 +18,39 @@ export const SCHEMA = 20;   // 20：加 entrypoint（这场对话跑在哪个界
  * 认法是钩子进程环境里的 CLAUDE_CODE_ENTRYPOINT。桌面 app 起 claude 时预设成 claude-desktop，claude 不改写已有的值；
  * 终端交互是 cli，claude -p 是 sdk-cli。Claude Code 自己判断桌面端也是 === "claude-desktop"（2.1.330 二进制，
  * tests/runtime 从已装的那份核）。钩子载荷里没有界面字段。只认这一个值：认不出的一律按终端，什么都不少。
+ *
+ * 但 claude-desktop 可能是继承来的：桌面端会话里跑一句 open x.command，拉起的 Terminal 带着那场会话的整份环境，
+ * 之后在里面开的 claude 都会被认成桌面端（2026-12-23 实见两场）。claude 写进聊天记录每一行的 entrypoint 是对的，
+ * 所以环境说是桌面端时，再看记录里最后一行怎么写；别的值不会这样继承错，不看。新会话第一轮可能还没有记录，
+ * 先按环境，一轮结束时 extract 按记录改过来。
  */
-export const entrypoint = () => process.env.CLAUDE_CODE_ENTRYPOINT || null;
-export const isDesktop = () => entrypoint() === 'claude-desktop';
+export function entrypoint(transcriptPath) {
+  const env = process.env.CLAUDE_CODE_ENTRYPOINT || null;
+  return env === 'claude-desktop' ? writtenEntrypoint(transcriptPath) ?? env : env;
+}
+export const isDesktop = (transcriptPath) => entrypoint(transcriptPath) === 'claude-desktop';
+
+/** 聊天记录最后 1MB 里最后一行写的 entrypoint（本机 60 天 3 万多条提问，离末尾最远 0.7MB）；读不到是 null。正文里提到它时引号带反斜杠，配不上。 */
+function writtenEntrypoint(path) {
+  if (typeof path !== 'string') return null;
+  let fd = null;
+  try {
+    const size = statSync(path).size;
+    const buf = Buffer.alloc(Math.min(size, 1024 * 1024));
+    fd = openSync(path, 'r');
+    readSync(fd, buf, 0, buf.length, size - buf.length);
+    const key = '"entrypoint":"';
+    const at = buf.lastIndexOf(key);
+    if (at < 0) return null;
+    const from = at + key.length;
+    const to = buf.indexOf('"', from);
+    return to > from ? buf.toString('utf8', from, to) : null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) closeSync(fd);
+  }
+}
 
 /** Where state lives. Overridable so tests never touch the real directory. */
 export function stateDir() {

@@ -8,7 +8,7 @@
 import { statSync } from 'node:fs';
 import {
   SCHEMA, readStdin, parseInput, readPrompt, readState, writeState, shouldBypass, isSystemEnvelope,
-  appendTurnLog, findDeclaration, interruptedSince, quietExit, envelopeRulesProblem, isDesktop, entrypoint,
+  appendTurnLog, findDeclaration, interruptedSince, quietExit, envelopeRulesProblem, entrypoint,
 } from './_willow.mjs';
 import { triggerBlock } from './_triggers.mjs';
 import { inboxText } from './_inbox.mjs';
@@ -101,7 +101,8 @@ try {
   const lang = origin === 'user' && !bypass ? promptLang(said, prev?.lang ?? null) : sessionLang(prev);
   const T = (zh, en) => pick(lang, zh, en);
   // 桌面端：不注入清单与「下一步」那一套，后面凡是清单的都跳过（作者 2026-11-28）。待触发条目、留言照旧。
-  const desktop = isDesktop();
+  const surface = entrypoint(input.transcript_path);
+  const desktop = surface === 'claude-desktop';
   // 一键接受跟着「下一步」末尾的 回「…」走；桌面端不写那一行，「.」就只是「.」。
   const accept = origin === 'user' && !desktop ? acceptText(prompt, prev?.next, lang) : null;
 
@@ -250,7 +251,7 @@ try {
     promptField,
     origin,
     lang,                  // 写给模型的话用的语言（zh / en）；compacted、listctl、状态栏跟着它
-    entrypoint: entrypoint(),   // 跑在哪个界面（CLAUDE_CODE_ENTRYPOINT：claude-desktop / cli / sdk-cli …）；桌面端只留开头四行（_willow.mjs isDesktop）
+    entrypoint: surface,   // 跑在哪个界面（claude-desktop / cli / sdk-cli …）；桌面端只留开头四行（_willow.mjs isDesktop）
     // 这一条是在上一轮进行中追加进来的（见上）。桌面端聊天记录只存一轮里第一次调用工具之前的文字和最后一段文字
     // （2026-09-13 实测），Claude 之后写的理解多半进不了文件——找不到不等于没写，读方显示「无法核对」。
     midTurn,
