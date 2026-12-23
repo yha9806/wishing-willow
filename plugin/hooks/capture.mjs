@@ -32,12 +32,11 @@ function transcriptLength(path) {
   try { return statSync(path).size; } catch { return null; }
 }
 
-const REMINDER_ZH =
+const FOUR_ZH =
   // 第四行「我补上的」（2026-09-13 用户选定）：把默认值补进去的部分说出来。
   // 装上后一天的记录里，一个查文献的会话把「有没有相关 paper」读成只查撞车——两行彼此一致、没有 ⚠，
   // 做完一轮后用户才补「还要看会刊收不收」。「你批准的」也是模型写的，会跟着一起偏；补上的东西要单独一行才看得见。
   // 注入瘦身 D2 第一步（2026-09-30）：规则一条不少，只把说法写短；每轮照发。
-  '【Wishing-Willow】请在本轮回复的最开头写四行，再回答：\n' +
   '你批准的：<一句话：用户要的>\n' +
   '我读成了：<一句话：你读成的任务；与上一行不一致就在行首标 ⚠>\n' +
   '我补上的：<请求没说、你替用户定的部分（范围、对象、标准、先后、形式），逐项简写；没有写「无」>\n' +
@@ -45,8 +44,7 @@ const REMINDER_ZH =
   '两行一致也照写，平淡，不解释这几行。\n';
 
 // 英文版（2026-09-27 装机演练 F2）。四个标签与 README 一致；读的一侧（_willow.mjs）认 How I read it 与 Tag。
-const REMINDER_EN =
-  '[Wishing-Willow] Open this reply with four lines, then answer:\n' +
+const FOUR_EN =
   'You approved: <one sentence: what the user asked for>\n' +
   'How I read it: <one sentence: the task you took it to be; if it differs from the line above, start with ⚠>\n' +
   'What I filled in: <what the request left unsaid and you decided (scope, target, standard, order, form), item by item; "nothing" if none>\n' +
@@ -55,9 +53,15 @@ const REMINDER_EN =
 
 // 长清单的写法：压缩之后 compacted.mjs 要原样重交，所以只有一份（_list.mjs listRules）。
 // 计划卡的写法跟在清单写法后面（_card.mjs，轻计划 D1–D4）。
-const reminder = (lang) => pick(lang, REMINDER_ZH, REMINDER_EN) + listRules(lang) + '\n' + cardRule(lang);
+const reminder = (lang) => pick(lang, '【Wishing-Willow】请在本轮回复的最开头写四行，再回答：\n' + FOUR_ZH,
+  '[Wishing-Willow] Open this reply with four lines, then answer:\n' + FOUR_EN) + listRules(lang) + '\n' + cardRule(lang);
 // 桌面端只要开头四行（_willow.mjs isDesktop）：清单、「下一步」、计划卡交给桌面端自己的任务清单和下一步框。
-const fourLines = (lang) => pick(lang, REMINDER_ZH, REMINDER_EN).trimEnd();
+// 开头这句和终端不同，写明「第一次用工具之前」（2026-12-23）：桌面端开着专注模式时，Claude 被告知用户只看得到最后一条消息、
+// 中途别说话，「最开头」就被读成最后那条的开头，四行要等一轮快结束才写（186 轮里没有一轮写在前面），刘海上看不到。
+// 只说写在前面，最后那条里就常常没有了（Opus 5.5 试 4 场，3 场没有），开着专注模式的人在对话里看不到，所以再写一遍；
+// 要点名 focus mode：写成「用户只看得到最后一条时」，没开的也跟着写两遍（7 场里 7 场）。
+const fourLines = (lang) => pick(lang, '【Wishing-Willow】请在本轮最开头、第一次用工具之前就写四行，再回答（focus mode 开着时，最后一条消息的开头再写一遍）：\n' + FOUR_ZH,
+  '[Wishing-Willow] Write four lines at the very start of this turn, before your first tool call, then answer (if focus mode is on, repeat them at the start of your final message):\n' + FOUR_EN).trimEnd();
 
 // 标签那一行是给菜单栏／刘海那条常亮层用的：刘海 156pt，11pt 中文大约 14 个字，
 // 一句解码放不下。它必须由模型自己压，**不能由读方截断解码行** —— 实测
