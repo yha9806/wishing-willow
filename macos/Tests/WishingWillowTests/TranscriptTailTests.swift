@@ -57,13 +57,34 @@ struct TranscriptTailTests {
             ("18-envelope-mid-turn", try file("18-envelope-mid-turn", "transcript.part1.jsonl")
                 + "\n" + (try file("18-envelope-mid-turn", "transcript.part2.jsonl")), "state_file"),
             ("19-interrupted-turn", try file("19-interrupted-turn", "transcript.part-a.jsonl"), "log_last"),
-        ]
+        ] + (try ["120-decode-mark-before-label", "121-decode-in-list", "122-decode-bold-label-in-list",
+             "123-decode-bold-around-colon", "124-label-in-body-not-tag"].map {
+            ($0, afterLastUser(try file($0, "transcript.jsonl")), "state_file")
+        })
         for (name, text, key) in table {
             let want = try expectation(name, key)
             let got = parse(text)
             #expect(got.decode == want["decode"] as? String, "\(name) decode")
             #expect(got.tag == want["tag"] as? String, "\(name) tag")
         }
+    }
+
+    @Test("标签前面的列表符、加粗、⚠ 都认；⚠ 标在哪一边都存成「⚠ …」", arguments: [
+        ("⚠ 我读成了：乙", "⚠ 乙"),
+        ("- 我读成了：乙", "乙"),
+        ("- **我读成了**：乙", "乙"),
+        ("**我读成了：**乙", "乙"),
+        ("**我读成了：乙**", "乙"),
+        ("- ⚠ **我读成了**：乙", "⚠ 乙"),
+        ("**⚠ 我读成了**：乙", "⚠ 乙"),
+        ("⚠\u{FE0F} 我读成了：乙", "⚠ 乙"),        // 带变体选择符的 ⚠️：Swift 里它和 ⚠ 不是同一个字符，不归一就不变橙
+        ("我读成了：⚠\u{FE0F} 乙", "⚠ 乙"),
+        ("我读成了：⚠ 乙", "⚠ 乙"),
+        ("⚠ How I read it: b", "⚠ b"),
+        ("我读成了：**只**读乙", "**只**读乙"),
+    ])
+    func labelForms(line: String, want: String) {
+        #expect(TranscriptTail.scanMessage("你批准的：甲\n\(line)")?.decode == want)
     }
 
     @Test("代码块里引用的声明不算")

@@ -7,7 +7,7 @@
 
 import {
   SCHEMA, readStdin, parseInput, readState, writeState, appendTurnLog, pruneState, findDeclaration, findNext, touchedPaths, mergeTouched, quietExit,
-  turnAssistantRows, turnLastAt, turnFirstAt, turnCommits, locateTurnStart, turnFinalText, isDesktop } from './_willow.mjs';
+  turnAssistantRows, turnLastAt, turnFirstAt, turnCommits, locateTurnStart, turnFinalText, entrypoint } from './_willow.mjs';
 import { parseOps, applyOps, readList, appendSnapshot, appendShadow, appliedRows, commandedLines, normLine, nextProblem, heldProblem, sweepDue, sweepText, openAsked } from './_list.mjs';
 import { sessionLang } from './_lang.mjs';
 import { hookupNotes, sessionVerdicts } from './_inbox.mjs';
@@ -59,7 +59,8 @@ try {
   // 这一轮没对模型说过继承自哪里，记 told: false，下一轮开头说一次。
   // 桌面端只留开头四行（_willow.mjs isDesktop）：下面凡是清单的——续接前身的清单、解析回复末尾的清单变化、
   // 「下一步」点没点编号、提交后核等你、起核查进程、计划卡的形状——都不做。四行照读，轮次日志照记。
-  const desktop = isDesktop();
+  const surface = entrypoint(input.transcript_path ?? prev?.transcriptPath);
+  const desktop = surface === 'claude-desktop';
   let listInherit = prev?.listInherit ?? null;
   if (prev && !desktop) {
     const r = retryInherit(sessionId, listInherit, typeof input.transcript_path === 'string' ? input.transcript_path : prev.transcriptPath, prev.turnIndex);
@@ -132,7 +133,7 @@ try {
   try { claim = claimProblem(turnFinalText(input, prev), () => sessionVerdicts(sessionId), sessionLang(prev)); } catch { claim = null; }
 
   if (prev) {
-    writeState(sessionId, { ...prev, decode, tag, plan, next, touched, turnEndedAt: endedAt, updatedAt: endedAt, nextProblem: nextIssue, listHeld: held,
+    writeState(sessionId, { ...prev, entrypoint: surface, decode, tag, plan, next, touched, turnEndedAt: endedAt, updatedAt: endedAt, nextProblem: nextIssue, listHeld: held,
       listSweep: sweep, listSwept: swept, cardProblem: card, claimProblem: claim ?? prev.claimProblem ?? null, listInherit });
     // 只在 capture 跑过的时候记日志：没有 capture 就没有原话，也没有「问没问」，
     // 记一条三个字段都是 null 的东西只会让统计更难看懂。

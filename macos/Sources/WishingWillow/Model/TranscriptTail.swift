@@ -181,10 +181,14 @@ struct TurnProgress: Sendable, Equatable {
 enum TranscriptTail {
     static let scanLines = 12
 
-    nonisolated(unsafe) private static let decodeRE = try! NSRegularExpression(
-        pattern: #"^\s*(?:我读成了|我理解为|How I read it|Read as)\s*[：:]\s*(.+?)\s*$"#, options: [.caseInsensitive])
-    nonisolated(unsafe) private static let tagRE = try! NSRegularExpression(
-        pattern: #"^\s*(?:标签|Tag)\s*[：:]\s*(.+?)\s*$"#, options: [.caseInsensitive])
+    /// 标签前面可以有列表符、加粗和 ⚠（为什么、各有多少：插件 _willow.mjs labelLine）。两份规则由同一批回放用例钉住，改一处要改两处。
+    private static func labelLine(_ labels: String) -> NSRegularExpression {
+        try! NSRegularExpression(
+            pattern: #"^\s*(?:[-*+•]\s+)?((?:\*\*|⚠\x{FE0F}?|\s)*)(?:"# + labels + #")(\*\*)?\s*[：:]\s*(.+?)\s*$"#, options: [.caseInsensitive])
+    }
+    nonisolated(unsafe) private static let decodeRE = labelLine("我读成了|我理解为|How I read it|Read as")
+    nonisolated(unsafe) private static let tagRE = labelLine("标签|Tag")
+    nonisolated(unsafe) private static let markRE = try! NSRegularExpression(pattern: #"^\s*⚠\x{FE0F}?"#)
     nonisolated(unsafe) private static let indentedRE = try! NSRegularExpression(pattern: #"^\s{4,}\S"#)
 
     /// 与插件 extract.mjs 的 scanMessage 同一套规则：前 12 个有效行；跳过代码栅栏、引用块、缩进代码。
@@ -206,8 +210,8 @@ enum TranscriptTail {
             if matches(indentedRE, line) { continue }
             seen += 1
             if seen > scanLines { break }
-            if decode == nil, let g = group(decodeRE, line) { decode = g.isEmpty ? nil : g }
-            if tag == nil, let g = group(tagRE, line) { tag = g.isEmpty ? nil : g }
+            if decode == nil { decode = labelValue(decodeRE, line) }
+            if tag == nil { tag = labelValue(tagRE, line) }
             if decode != nil && tag != nil { break }
         }
         guard let d = decode else { return nil }
@@ -284,11 +288,22 @@ enum TranscriptTail {
         re.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil
     }
 
-    private static func group(_ re: NSRegularExpression, _ s: String) -> String? {
+    /// 标签行冒号后面的话，去掉标签自己的加粗；⚠ 标在标签前还是冒号后，一律存成「⚠ …」。与插件 labelValue 同一套。
+    private static func labelValue(_ re: NSRegularExpression, _ s: String) -> String? {
         let ns = s as NSString
-        guard let m = re.firstMatch(in: s, range: NSRange(location: 0, length: ns.length)),
-              m.numberOfRanges > 1, m.range(at: 1).location != NSNotFound else { return nil }
-        return ns.substring(with: m.range(at: 1)).trimmingCharacters(in: .whitespaces)
+        guard let m = re.firstMatch(in: s, range: NSRange(location: 0, length: ns.length)) else { return nil }
+        let lead = ns.substring(with: m.range(at: 1))
+        var v = ns.substring(with: m.range(at: 3))
+        // 加粗在标签前打开、没在标签后合上：合在冒号后面（**我读成了：**…），或者整行末尾（**标签：…**）。
+        if lead.contains("**"), m.range(at: 2).location == NSNotFound {
+            if v.hasPrefix("**") { v.removeFirst(2) } else if v.hasSuffix("**") { v.removeLast(2) }
+        }
+        // ⚠️ 带变体选择符时和 ⚠ 不是同一个 Character，contains / hasPrefix 都认不出，所以按正则认。
+        let marked = matches(markRE, v) || lead.unicodeScalars.contains("⚠")
+        let said = markRE.stringByReplacingMatches(in: v, range: NSRange(location: 0, length: (v as NSString).length), withTemplate: "")
+            .trimmingCharacters(in: .whitespaces)
+        guard !said.isEmpty else { return nil }
+        return marked ? "⚠ " + said : said
     }
 }
 

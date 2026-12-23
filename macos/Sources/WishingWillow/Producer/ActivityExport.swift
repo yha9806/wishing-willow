@@ -427,7 +427,7 @@ enum ActivityExport {
     static func status(_ s: SessionState, _ store: WillowStore) -> [String: Any] {
         let p = store.progress(for: s)
         let withdraw = store.recentWithdraw[s.id]
-        let snap = ClaudeStatus.snapshot(store.timeline(for: s)?.progress, settingsModel: store.settingsModel)
+        let snap = ClaudeStatus.snapshot(store.timeline(for: s)?.progress, compactWindows: store.compactWindows)
         let center: String = switch StatusCenter.of(s, progress: p, withdrawn: withdraw != nil) {
         case .live: "live"
         case .waiting: "waiting"
@@ -644,7 +644,7 @@ enum ActivityExport {
     }
 
     static func islandStats(_ s: SessionState, _ tl: TurnTimeline?, _ store: WillowStore) -> [[String: Any]] {
-        let status = ClaudeStatus.snapshot(tl?.progress, settingsModel: store.settingsModel)
+        let status = ClaudeStatus.snapshot(tl?.progress, compactWindows: store.compactWindows)
         let log = TurnLog.read(sessionId: s.id, directory: store.directory)
         let asked = log.filter { $0.reminded == true && $0.interrupted != true }
         let wrote = asked.filter(\.declared).count
@@ -721,7 +721,7 @@ enum ActivityExport {
     static func detail(_ s: SessionState, _ store: WillowStore, tl: TurnTimeline?, unseen: SeenStore, seen: SeenStore) -> [String: Any] {
         let entries = TurnLog.read(sessionId: s.id, directory: store.directory)
         let p = store.progress(for: s)
-        let status = ClaudeStatus.snapshot(tl?.progress, settingsModel: store.settingsModel)
+        let status = ClaudeStatus.snapshot(tl?.progress, compactWindows: store.compactWindows)
         var out: [String: Any] = ["listTitle": title(s, store), "dot": dot(s, store, unseen)]
         let ds = dot(s, store, seen)
         if ds != out["dot"] as? String { out["dotSeen"] = ds }

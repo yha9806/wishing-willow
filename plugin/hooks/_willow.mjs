@@ -18,9 +18,39 @@ export const SCHEMA = 20;   // 20：加 entrypoint（这场对话跑在哪个界
  * 认法是钩子进程环境里的 CLAUDE_CODE_ENTRYPOINT。桌面 app 起 claude 时预设成 claude-desktop，claude 不改写已有的值；
  * 终端交互是 cli，claude -p 是 sdk-cli。Claude Code 自己判断桌面端也是 === "claude-desktop"（2.1.330 二进制，
  * tests/runtime 从已装的那份核）。钩子载荷里没有界面字段。只认这一个值：认不出的一律按终端，什么都不少。
+ *
+ * 但 claude-desktop 可能是继承来的：桌面端会话里跑一句 open x.command，拉起的 Terminal 带着那场会话的整份环境，
+ * 之后在里面开的 claude 都会被认成桌面端（2026-12-23 实见两场）。claude 写进聊天记录每一行的 entrypoint 是对的，
+ * 所以环境说是桌面端时，再看记录里最后一行怎么写；别的值不会这样继承错，不看。新会话第一轮可能还没有记录，
+ * 先按环境，一轮结束时 extract 按记录改过来。
  */
-export const entrypoint = () => process.env.CLAUDE_CODE_ENTRYPOINT || null;
-export const isDesktop = () => entrypoint() === 'claude-desktop';
+export function entrypoint(transcriptPath) {
+  const env = process.env.CLAUDE_CODE_ENTRYPOINT || null;
+  return env === 'claude-desktop' ? writtenEntrypoint(transcriptPath) ?? env : env;
+}
+export const isDesktop = (transcriptPath) => entrypoint(transcriptPath) === 'claude-desktop';
+
+/** 聊天记录最后 1MB 里最后一行写的 entrypoint（本机 60 天 3 万多条提问，离末尾最远 0.7MB）；读不到是 null。正文里提到它时引号带反斜杠，配不上。 */
+function writtenEntrypoint(path) {
+  if (typeof path !== 'string') return null;
+  let fd = null;
+  try {
+    const size = statSync(path).size;
+    const buf = Buffer.alloc(Math.min(size, 1024 * 1024));
+    fd = openSync(path, 'r');
+    readSync(fd, buf, 0, buf.length, size - buf.length);
+    const key = '"entrypoint":"';
+    const at = buf.lastIndexOf(key);
+    if (at < 0) return null;
+    const from = at + key.length;
+    const to = buf.indexOf('"', from);
+    return to > from ? buf.toString('utf8', from, to) : null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== null) closeSync(fd);
+  }
+}
 
 /** Where state lives. Overridable so tests never touch the real directory. */
 export function stateDir() {
@@ -327,8 +357,25 @@ export function pruneState(keepId) {
 
 // Chinese full-width and ASCII colons both, plus an English form so the plugin
 // is usable outside Chinese sessions.
-const DECODE_LINE = /^\s*(?:我读成了|我理解为|How I read it|Read as)\s*[：:]\s*(.+?)\s*$/iu;
-const TAG_LINE = /^\s*(?:标签|Tag)\s*[：:]\s*(.+?)\s*$/iu;
+//
+// 标签前面可以有列表符、加粗和 ⚠：注入写的是「不一致就在行首标 ⚠」，模型多半真标在行首；四行也常被写成列表、标签加粗。
+// 2026-12-23 核本机 60 天记录：这几种写法约 260 行「我读成了」读不到，其中约 100 行带 ⚠——最该看见的恰好丢了。
+// app 里另有一份同样的规则（TranscriptTail.swift），两边由 tests/replay 的同一批用例钉住；改这里要一起改。
+const labelLine = (labels) => new RegExp(`^\\s*(?:[-*+•]\\s+)?((?:\\*\\*|⚠\\uFE0F?|\\s)*)(?:${labels})(\\*\\*)?\\s*[：:]\\s*(.+?)\\s*$`, 'iu');
+const DECODE_LINE = labelLine('我读成了|我理解为|How I read it|Read as');
+const TAG_LINE = labelLine('标签|Tag');
+
+/** 标签行冒号后面的话，去掉标签自己的加粗；⚠ 标在标签前还是冒号后，一律存成「⚠ …」。不是标签行、没有话都返回 null。 */
+function labelValue(re, line) {
+  const m = re.exec(line);
+  if (!m) return null;
+  let v = m[3];
+  // 加粗在标签前打开、没在标签后合上：合在冒号后面（**我读成了：**…），或者整行末尾（**标签：…**）。
+  if (m[1].includes('**') && !m[2]) v = v.startsWith('**') ? v.slice(2) : v.replace(/\*\*$/, '');
+  const said = v.replace(/^\s*⚠\uFE0F?/u, '').trim();
+  if (!said) return null;
+  return m[1].includes('⚠') || /^\s*⚠/u.test(v) ? `⚠ ${said}` : said;
+}
 // 计划块：四行之后「计划：」起头，下面每步一行「① 现在：…」「② 等 某事：…」。
 // 「现在 / 等 什么」原样留着，不改写、不归一：那是模型自己排的先后，读方只转述。
 const PLAN_HEAD = /^\s*(?:计划|Plan)\s*[：:]\s*$/iu;
@@ -387,14 +434,8 @@ export function scanMessage(message) {
 
     if (decode !== null && PLAN_HEAD.test(line)) { inPlan = true; continue; }
 
-    if (decode === null) {
-      const m = DECODE_LINE.exec(line);
-      if (m) decode = m[1].trim() || null;     // ⚠ 若在，原样留着：那是模型自己的判断
-    }
-    if (tag === null) {
-      const m = TAG_LINE.exec(line);
-      if (m) tag = m[1].trim() || null;
-    }
+    decode ??= labelValue(DECODE_LINE, line);   // ⚠ 若在就留着：那是模型自己的判断
+    tag ??= labelValue(TAG_LINE, line);
   }
 
   return decode === null ? null : { decode, tag, plan };

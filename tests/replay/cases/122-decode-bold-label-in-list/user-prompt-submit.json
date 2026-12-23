@@ -1,0 +1,9 @@
+{
+  "session_id": "test-sess-122",
+  "prompt_id": "00000000-0000-4000-8000-000000000122",
+  "transcript_path": "<CASE_DIR>/transcript.jsonl",
+  "cwd": "/tmp/fake/project",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "prompt": "合成用例：看一遍那份合成报告，只看不改，然后告诉我哪几个数对不上。"
+}
