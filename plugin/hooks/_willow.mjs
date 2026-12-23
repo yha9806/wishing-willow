@@ -327,8 +327,25 @@ export function pruneState(keepId) {
 
 // Chinese full-width and ASCII colons both, plus an English form so the plugin
 // is usable outside Chinese sessions.
-const DECODE_LINE = /^\s*(?:我读成了|我理解为|How I read it|Read as)\s*[：:]\s*(.+?)\s*$/iu;
-const TAG_LINE = /^\s*(?:标签|Tag)\s*[：:]\s*(.+?)\s*$/iu;
+//
+// 标签前面可以有列表符、加粗和 ⚠：注入写的是「不一致就在行首标 ⚠」，模型多半真标在行首；四行也常被写成列表、标签加粗。
+// 2026-12-23 核本机 60 天记录：这几种写法约 260 行「我读成了」读不到，其中约 100 行带 ⚠——最该看见的恰好丢了。
+// app 里另有一份同样的规则（TranscriptTail.swift），两边由 tests/replay 的同一批用例钉住；改这里要一起改。
+const labelLine = (labels) => new RegExp(`^\\s*(?:[-*+•]\\s+)?((?:\\*\\*|⚠\\uFE0F?|\\s)*)(?:${labels})(\\*\\*)?\\s*[：:]\\s*(.+?)\\s*$`, 'iu');
+const DECODE_LINE = labelLine('我读成了|我理解为|How I read it|Read as');
+const TAG_LINE = labelLine('标签|Tag');
+
+/** 标签行冒号后面的话，去掉标签自己的加粗；⚠ 标在标签前还是冒号后，一律存成「⚠ …」。不是标签行、没有话都返回 null。 */
+function labelValue(re, line) {
+  const m = re.exec(line);
+  if (!m) return null;
+  let v = m[3];
+  // 加粗在标签前打开、没在标签后合上：合在冒号后面（**我读成了：**…），或者整行末尾（**标签：…**）。
+  if (m[1].includes('**') && !m[2]) v = v.startsWith('**') ? v.slice(2) : v.replace(/\*\*$/, '');
+  const said = v.replace(/^\s*⚠\uFE0F?/u, '').trim();
+  if (!said) return null;
+  return m[1].includes('⚠') || /^\s*⚠/u.test(v) ? `⚠ ${said}` : said;
+}
 // 计划块：四行之后「计划：」起头，下面每步一行「① 现在：…」「② 等 某事：…」。
 // 「现在 / 等 什么」原样留着，不改写、不归一：那是模型自己排的先后，读方只转述。
 const PLAN_HEAD = /^\s*(?:计划|Plan)\s*[：:]\s*$/iu;
@@ -387,14 +404,8 @@ export function scanMessage(message) {
 
     if (decode !== null && PLAN_HEAD.test(line)) { inPlan = true; continue; }
 
-    if (decode === null) {
-      const m = DECODE_LINE.exec(line);
-      if (m) decode = m[1].trim() || null;     // ⚠ 若在，原样留着：那是模型自己的判断
-    }
-    if (tag === null) {
-      const m = TAG_LINE.exec(line);
-      if (m) tag = m[1].trim() || null;
-    }
+    decode ??= labelValue(DECODE_LINE, line);   // ⚠ 若在就留着：那是模型自己的判断
+    tag ??= labelValue(TAG_LINE, line);
   }
 
   return decode === null ? null : { decode, tag, plan };

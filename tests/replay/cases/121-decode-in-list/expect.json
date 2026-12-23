@@ -1,0 +1,14 @@
+{
+  "note": "四行写成列表（2026-12-23 核本机 60 天记录：约 95 行，Fable 5.2 最多）。列表符不算内容；冒号后面的 ⚠ 照旧。",
+  "capture": {
+    "exit_code": 0,
+    "stdout": "inject"
+  },
+  "extract": {
+    "exit_code": 0
+  },
+  "state_file": {
+    "decode": "⚠ 看合成报告，顺手改掉错字",
+    "tag": "看报告改字"
+  }
+}
