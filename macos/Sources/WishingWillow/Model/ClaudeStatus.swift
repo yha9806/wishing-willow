@@ -32,23 +32,34 @@ struct TokenUsage: Sendable, Equatable {
     }
 }
 
-/// 上下文窗口有多大。
+/// 上下文「满」按多少算：离 Claude Code 自动压缩还有多远，不是模型装得下多少。
 ///
-/// 聊天记录里的模型名只写 `claude-opus-5`，不带 `[1m]`，从记录本身看不出窗口。
-/// 依据两件读得到的事：设置里的 model（本机是 `opus[1m]`）；或者这个会话已经用过 20 万以上——那只可能是 1M 窗口。
-/// 会话里用 /model 临时换过模型的情况读不到，界面上把窗口大小写出来，好让人核对。
+/// 2026-12-23 核官方文档（model-config）和本机记录：现在的模型窗口都是 1M，自动压缩默认按 40 万，
+/// 本机 12 月的自动压缩中位数在 36.8 万。可以在设置里按模型改（modelSettings.<模型>.autoCompactWindow，数值或 "auto"）。
+/// 模型取自聊天记录每一轮的 message.model：设置里的 model 只是新会话的默认，而且多半没写。
 enum ContextWindow {
-    static func size(settingsModel: String?, observed: Int) -> Int {
-        if settingsModel?.contains("[1m]") == true || observed > 200_000 { return 1_000_000 }
-        return 200_000
+    /// 窗口只有 20 万的老模型。只列老的：新模型都是 1M，新出一个不用来改这里。
+    /// 它们也能带 [1m] 开，但聊天记录里的模型名不带这个后缀，用过 20 万才知道。
+    nonisolated(unsafe) private static let small = /^claude-(3|haiku-4|(opus|sonnet)-4(-[0-6])?(-\d{8})?$)/
+
+    static func size(model: String?, compactWindow: Int?, observed: Int) -> Int {
+        let isSmall = model?.firstMatch(of: small) != nil && observed <= 200_000
+        let native = isSmall ? 200_000 : 1_000_000
+        let limit = min(compactWindow ?? 400_000, native)
+        // 过了那条线还没压缩：这场会话不在那里压缩（比如接着跑一场早就超过的），按模型的窗口算，不报「剩 0%」。
+        return observed > limit ? native : limit
     }
 
-    static func settingsModel(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> String? {
-        let url = home.appendingPathComponent(".claude/settings.json")
-        guard let data = try? Data(contentsOf: url),
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        return obj["model"] as? String
+    /// 设置里给各个模型写的自动压缩窗口。只收数值；没写和 "auto" 一样，都按默认。
+    static func compactWindows(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [String: Int] {
+        cache.value(at: home.appendingPathComponent(".claude/settings.json")) { url in
+            guard let data = try? Data(contentsOf: url),
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let models = obj["modelSettings"] as? [String: Any] else { return [:] }
+            return models.compactMapValues { (($0 as? [String: Any])?["autoCompactWindow"] as? NSNumber)?.intValue }
+        }
     }
+    private static let cache = FileCache<[String: Int]>()
 }
 
 /// 状态图标的刻度，仿 iPhone Duo 的合一状态图标：一个小圆里三种不同的形状，各走各的视觉通道——
@@ -89,10 +100,10 @@ enum ClaudeStatus {
         var remaining: Double { 1 - usedFraction }
     }
 
-    static func snapshot(_ p: TurnProgress?, settingsModel: String?) -> Snapshot? {
+    static func snapshot(_ p: TurnProgress?, compactWindows: [String: Int]) -> Snapshot? {
         guard let p, let last = p.lastUsage else { return nil }
         return Snapshot(contextUsed: last.context,
-                        window: ContextWindow.size(settingsModel: settingsModel, observed: last.context),
+                        window: ContextWindow.size(model: p.model, compactWindow: p.model.flatMap { compactWindows[$0] }, observed: last.context),
                         cacheHit: last.cacheHit, outputTokens: p.outputTokens, requests: p.requestCount,
                         lastWrite: p.lastEventAt)
     }

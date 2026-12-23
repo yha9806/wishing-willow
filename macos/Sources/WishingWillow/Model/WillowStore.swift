@@ -72,8 +72,8 @@ final class WillowStore {
     private(set) var contextByTurn: [String: [ContextPoint]] = [:]
 
     private func noteContext(session: String, turn: String, _ p: TurnProgress) {
-        guard let u = p.lastUsage, u.context > 0 else { return }
-        let used = Double(u.context) / Double(ContextWindow.size(settingsModel: settingsModel, observed: u.context))
+        guard let status = ClaudeStatus.snapshot(p, compactWindows: compactWindows), status.contextUsed > 0 else { return }
+        let used = status.usedFraction
         var xs = contextByTurn[session] ?? []
         if let i = xs.firstIndex(where: { $0.turn == turn }) { xs[i].used = used } else { xs.append(ContextPoint(turn: turn, used: used)) }
         contextByTurn[session] = Array(xs.suffix(399))
@@ -82,8 +82,9 @@ final class WillowStore {
     /// 走势线的点：结束了的各轮，最后补上进行中这一轮的现值（那一轮还没记）。
     func contextSeries(for s: SessionState) -> [Double] {
         var out = (contextByTurn[s.id] ?? []).map(\.used)
-        if let p = progress(for: s), let u = p.lastUsage, u.context > 0, (contextByTurn[s.id] ?? []).last?.turn != s.record.turnId {
-            out.append(Double(u.context) / Double(ContextWindow.size(settingsModel: settingsModel, observed: u.context)))
+        if let status = ClaudeStatus.snapshot(progress(for: s), compactWindows: compactWindows), status.contextUsed > 0,
+           (contextByTurn[s.id] ?? []).last?.turn != s.record.turnId {
+            out.append(status.usedFraction)
         }
         return out
     }
@@ -145,8 +146,8 @@ final class WillowStore {
     private var watcher: DirectoryWatcher?
     private var poll: Timer?
 
-    /// 设置里的模型（如 "opus[1m]"），决定上下文窗口按多大算。启动时读一次。
-    let settingsModel: String? = ContextWindow.settingsModel()
+    /// 设置里给各个模型写的自动压缩窗口（ContextWindow）。app 一开就是好几天，所以每次现取；设置文件没变时用的是缓存。
+    var compactWindows: [String: Int] { ContextWindow.compactWindows() }
 
     init(directory: URL = WillowStore.defaultDirectory) {
         self.directory = directory
