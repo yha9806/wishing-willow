@@ -120,6 +120,17 @@ check('对照·终端：「下一步」没点编号，记下问题下一轮说',
 // ── 桌面端 ──
 const d = await scenario('claude-desktop');
 check('桌面端：开头注入四行', d.capture.status === 0 && FOUR.every((s) => d.capture.ctx.includes(s)), `退出码 ${d.capture.status}，注入：${d.capture.ctx.slice(0, 120)}`);
+// 桌面端开着专注模式时，Claude 被告知用户只看得到最后一条消息，「最开头」就被读成最后那条的开头，四行要等一轮快结束才写。
+check('桌面端：说明四行写在第一次用工具之前，用户只看得到最后一条时再写一遍', ['第一次用工具之前', '再写一遍'].every((s) => d.capture.ctx.split('\n')[0].includes(s)), d.capture.ctx.split('\n')[0]);
+check('对照·终端：这句照旧', t.capture.ctx.startsWith('【Wishing-Willow】请在本轮回复的最开头写四行，再回答：\n'), t.capture.ctx.split('\n')[0]);
+{
+  const dir = mkdtempSync(join(tmpdir(), 'willow-desktop-'));
+  const en = (entrypoint, sid) => ctxOf(run(dir, 'capture.mjs', { entrypoint, stdin: { session_id: sid, cwd: tmpdir(), permission_mode: 'default', hook_event_name: 'UserPromptSubmit', prompt_id: 'e1', prompt: 'Please find out why the synthetic report prints the wrong total and fix it.' } }).stdout).split('\n')[0];
+  const [ed, et] = [en('claude-desktop', 'desktop-en-0001'), en('cli', 'desktop-en-0002')];
+  check('桌面端·英文：同上', ['before your first tool call', 'repeat them'].every((s) => ed.includes(s)), ed);
+  check('对照·终端·英文：这句照旧', et === '[Wishing-Willow] Open this reply with four lines, then answer:', et);
+  rmSync(dir, { recursive: true, force: true });
+}
 for (const s of ['清单', '下一步', '计划卡', 'listctl', '会话号', '合成事项甲']) {
   check(`桌面端：开头注入里没有「${s}」`, !d.capture.ctx.includes(s), d.capture.ctx.slice(0, 200));
 }
